@@ -522,7 +522,8 @@ function moHo(ma){
   ${h.GhiChu?`<div class="gmail" style="margin-top:8px">📝 ${esc(h.GhiChu)}</div>`:''}
   <h3>👨‍👩‍👧 Thành viên (${song.length})</h3>
   <div style="overflow-x:auto"><table><thead><tr><th>Họ và tên</th><th>Quan hệ</th><th>Ngày sinh</th><th class="an-dd">Giới</th><th class="an-dd">Điện thoại</th><th class="an-dd">Tình trạng</th></tr></thead><tbody>
-  ${xepTV(song).map(dong).join('')||'<tr><td colspan="6">Chưa có thành viên</td></tr>'}${khac.length?xepTV(khac).map(dong).join(''):''}</tbody></table></div>
+  ${xepTV(song).map(dong).join('')||'<tr><td colspan="6">Chưa có thành viên</td></tr>'}</tbody></table></div>
+  ${khac.length?`<details style="margin-top:6px"><summary class="t2" style="cursor:pointer">📜 Danh sách lưu: ${khac.length} người đã mất / chuyển đi</summary><div style="overflow-x:auto"><table><tbody>${xepTV(khac).map(dong).join('')}</tbody></table></div></details>`:''}
   ${phanChanNuoi(ma)}${phanKhoKhan(ma)}
   <div class="hang-nut">
     <button class="nut do ghi" onclick="xoaHo('${esc(ma)}')">Xóa hộ</button>
@@ -884,12 +885,30 @@ let LOP_SK=null;
 function moBaoSK(ma,nd){const h=DL.ho.find(x=>x.MaHo===ma);if(!h)return;
   hop(`<h2>🕯 Báo sự kiện tại hộ ${esc(h.ChuHo)}</h2>
   <div class="t2">Hiện trên bản đồ và danh sách để cán bộ thôn, xã biết vị trí đến viếng / chia buồn. Tự ẩn sau số ngày chọn.${docToaDo(h.ToaDo)?'':' <b style="color:#e8590c">Hộ chưa có tọa độ – nên lấy tọa độ để hiện trên bản đồ.</b>'}</div>
-  <div class="o2"><div><label>Loại</label><select id="skLoai">${opts(DL.danhMuc.LoaiSK,'Đám tang')}</select></div><div><label>Hiện trong (ngày)</label><input id="skNgay" inputmode="numeric" value="5"></div></div>
+  <div class="o2"><div><label>Loại</label><select id="skLoai" onchange="veSkMat('${esc(ma)}')">${opts(DL.danhMuc.LoaiSK,'Đám tang')}</select></div><div><label>Hiện trong (ngày)</label><input id="skNgay" inputmode="numeric" value="5"></div></div>
+  <div id="skMat"></div>
   <label>Nội dung</label><input id="skND" value="${esc(nd||'')}" placeholder="VD: Ông Nguyễn Văn A từ trần, hưởng thọ 85 tuổi">
   <label>Thời gian (lễ nhập quan, động quan, an táng…)</label><input id="skTG" placeholder="VD: Động quan 7h00 ngày 14/12/2026, an táng tại nghĩa trang thôn">
-  <div class="hang-nut"><button class="nut vien" onclick="dongHop()">Bỏ qua</button><button class="nut lam" onclick="guiSK('${esc(ma)}')">📢 Báo lên bản đồ</button></div>`)}
+  <div class="hang-nut"><button class="nut vien" onclick="dongHop()">Bỏ qua</button><button class="nut lam" onclick="guiSK('${esc(ma)}')">📢 Báo lên bản đồ</button></div>`);veSkMat(ma)}
+function homNayVN(){const d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
+function veSkMat(ma){const k=$('skMat');if(!k)return;if($('skLoai').value!=='Đám tang'){k.innerHTML='';return}
+  const song=nkCuaHo(ma).filter(conSong);
+  k.innerHTML=`<div class="gmail" style="margin:8px 0"><b>Cắt khẩu người mất</b> – người được chọn chuyển sang danh sách “Đã mất” (vẫn lưu trong sổ, ghi biến động), không còn hiện trong hộ.
+  <div class="o2" style="margin-top:6px"><div><label>Người mất</label><select id="skNguoi" onchange="chonNguoiMatSK('${esc(ma)}')"><option value="">– Không cắt khẩu (người ngoài sổ) –</option>${song.map(n=>`<option value="${esc(n.MaNK)}">${esc(n.HoTen)} · ${esc(n.QuanHe)}${namSinh(n.NgaySinh)?' · '+namSinh(n.NgaySinh):''}</option>`).join('')}</select></div>
+  <div><label>Ngày mất</label><input id="skNgayMat" value="${homNayVN()}" placeholder="dd/mm/yyyy"></div></div><div id="skChuMoi"></div></div>`}
+function chonNguoiMatSK(ma){const n=DL.nk.find(x=>x.MaNK===$('skNguoi').value),k=$('skChuMoi');k.innerHTML='';if(!n)return;
+  const t=tuoi(n.NgaySinh),con=nkCuaHo(ma).filter(x=>conSong(x)&&x.MaNK!==n.MaNK);
+  if(!$('skND').value.trim()||$('skND').dataset.tu)$('skND').value=(n.GioiTinh==='Nữ'?'Bà ':'Ông ')+n.HoTen+' từ trần'+(t!=null?(t>=60?', hưởng thọ ':', hưởng dương ')+t+' tuổi':''),$('skND').dataset.tu='1';
+  if(n.QuanHe==='Chủ hộ'&&con.length)k.innerHTML=`<label>Người mất là chủ hộ – chọn chủ hộ mới</label><select id="skChuHoMoi"><option value="">– Để sau, sửa hộ sau –</option>${con.map(x=>`<option value="${esc(x.MaNK)}">${esc(x.HoTen)} · ${esc(x.QuanHe)}</option>`).join('')}</select>`}
 function guiSK(ma){const d={MaHo:ma,Loai:$('skLoai').value,SoNgay:$('skNgay').value,NoiDung:$('skND').value.trim(),ThoiGian:$('skTG').value.trim()};
-  cho(true);goi('baoSuKien',TOKEN,d).then(r=>{cho(false);DL.suKien=[r.sk].concat(DL.suKien||[]);veSK();dongHop();bao('Đã báo lên bản đồ')}).catch(e=>{cho(false);bao(e.message)})}
+  if(d.Loai==='Đám tang'&&$('skNguoi')&&$('skNguoi').value){const n=DL.nk.find(x=>x.MaNK===$('skNguoi').value);d.MaNK=n.MaNK;d.NgayMat=chuanNgay($('skNgayMat').value);d.ChuHoMoi=$('skChuHoMoi')?$('skChuHoMoi').value:'';
+    if(!/^\d{2}\/\d{2}\/\d{4}$/.test(d.NgayMat))return bao('Ngày mất phải dạng ngày/tháng/năm');
+    if(!confirm('Cắt khẩu '+n.HoTen+' (chuyển sang danh sách đã mất)?'))return}
+  cho(true);goi('baoSuKien',TOKEN,d).then(r=>{cho(false);DL.suKien=[r.sk].concat(DL.suKien||[]);
+    if(r.mat){const n=DL.nk.find(x=>x.MaNK===r.mat.maNK);if(n)n.TinhTrang='Đã mất';DL.bienDong.unshift(r.mat.bd);
+      if(r.mat.chuMoi){const m=DL.nk.find(x=>x.MaNK===r.mat.chuMoi.MaNK);if(m)m.QuanHe='Chủ hộ';const h=DL.ho.find(x=>x.MaHo===ma);if(h)h.ChuHo=r.mat.chuMoi.HoTen}
+      try{veHo();veBD()}catch(e){}}
+    veSK();dongHop();bao(r.mat?'Đã báo tang và cắt khẩu':'Đã báo lên bản đồ')}).catch(e=>{cho(false);bao(e.message)})}
 function moSK(ma){const k=(DL.suKien||[]).find(x=>x.MaSK===ma);if(!k)return;const ll=docToaDo(k.ToaDo),duoc=PHIEN.vaiTro==='Cấp xã'||(PHIEN.vaiTro==='Trưởng thôn'&&k.MaThon===PHIEN.thon.ma);
   hop(`<h2>${ICON_SK[k.Loai]||'📌'} ${esc(k.Loai)} – ${k.MaHo?'hộ ':''}${esc(k.ChuHo)}</h2><div class="t2">Thôn ${esc(k.Thon)} · báo lúc ${esc(k.NgayBao)}</div>
   ${k.NoiDung?`<div class="gmail" style="margin-top:8px">${esc(k.NoiDung)}</div>`:''}${k.ThoiGian?`<div class="t2" style="margin-top:6px">🕒 ${esc(k.ThoiGian)}</div>`:''}

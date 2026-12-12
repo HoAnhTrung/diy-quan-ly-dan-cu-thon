@@ -1107,8 +1107,38 @@ function baoSuKien(token, d) {
       HetHien: Utilities.formatDate(new Date(Date.now() + soNgay * 86400000), TZ, 'dd/MM/yyyy'), NguoiBao: p.email, NgayBao: bay_() };
     ghiDong_(bang_(cfgSS_(), 'SU_KIEN'), 'SU_KIEN', o, 0);
     ghiNhatKy_(ss, p.email, 'Báo ' + o.Loai, o.MaHo + ' – ' + o.ChuHo);
-    return { sk: o };
+    const kq = { sk: o };
+    if (d.Loai === 'Đám tang' && d.MaNK) kq.mat = catKhauMat_(ss, p, h, d);
+    return kq;
   });
+}
+/** Báo tang kèm cắt khẩu: chuyển người mất sang "Đã mất" (lưu trong sổ, không còn hiện trong hộ), ghi biến động "Mất",
+ *  nếu người mất là chủ hộ thì đổi chủ hộ mới. Gọi bên trong khóa của baoSuKien. */
+function catKhauMat_(ss, p, h, d) {
+  const shNK = ss.getSheetByName('NHAN_KHAU'), r = timDong_(shNK, sach_(d.MaNK));
+  if (!r) throw new Error('Không tìm thấy người mất trong sổ.');
+  const n = shNK.getRange(r, 1, 1, 15).getDisplayValues()[0];
+  if (n[1] !== h.MaHo) throw new Error('Người mất không thuộc hộ này.');
+  if (n[12] === 'Đã mất') throw new Error(n[2] + ' đã được ghi là đã mất trước đó.');
+  const ngay = sach_(d.NgayMat) || Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy');
+  if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(ngay)) throw new Error('Ngày mất phải dạng ngày/tháng/năm.');
+  shNK.getRange(r, 13).setValue('Đã mất'); shNK.getRange(r, 15).setValue(bay_());
+  const bd = { MaBD: maMoi_(p.ma, 'BD'), Ngay: ngay, Loai: 'Mất', MaNK: n[0], HoTen: n[2], MaHo: h.MaHo,
+    NoiDung: ('Báo tang. ' + sach_(d.ThoiGian)).trim().slice(0, 300), ThoiGianNhap: bay_() };
+  ghiDong_(ss.getSheetByName('BIEN_DONG'), 'BIEN_DONG', bd, 0);
+  let chuMoi = null;
+  if (n[5] === 'Chủ hộ' && d.ChuHoMoi) {
+    const r2 = timDong_(shNK, sach_(d.ChuHoMoi));
+    if (!r2) throw new Error('Không tìm thấy chủ hộ mới.');
+    const m = shNK.getRange(r2, 1, 1, 13).getDisplayValues()[0];
+    if (m[1] !== h.MaHo || m[12] === 'Đã mất' || m[12] === 'Đã chuyển đi') throw new Error('Chủ hộ mới phải là người đang ở trong hộ.');
+    shNK.getRange(r2, 6).setValue('Chủ hộ'); shNK.getRange(r2, 15).setValue(bay_());
+    const shHo = ss.getSheetByName('HO_GIA_DINH'), rh = timDong_(shHo, h.MaHo);
+    shHo.getRange(rh, 2).setValue(m[2]); shHo.getRange(rh, 9).setValue(bay_());
+    chuMoi = { MaNK: m[0], HoTen: m[2] };
+  }
+  ghiNhatKy_(ss, p.email, 'Cắt khẩu (mất)', n[2] + ' – ' + h.MaHo + (chuMoi ? ' · chủ hộ mới: ' + chuMoi.HoTen : ''));
+  return { bd: bd, maNK: n[0], chuMoi: chuMoi };
 }
 /** Thoát ký tự HTML cho nội dung email. */
 function eh_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
