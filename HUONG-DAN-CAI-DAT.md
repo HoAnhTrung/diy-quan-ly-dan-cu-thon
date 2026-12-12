@@ -44,7 +44,7 @@ Thời gian khoảng 20–30 phút. Chỉ cần một máy tính có trình duy�
 
 ## Phần 2. Mở trang web
 
-**Cách 1 – Dùng trang web chung (nhanh nhất).** Mở trang web của phần mềm tại địa chỉ ghi trong phần mô tả của kho GitHub này. Lần đầu mở, trang hỏi **Link máy chủ**: dán link `/exec` ở Bước 4 vào và bấm **Kết nối**.
+**Cách 1 – Dùng trang web chung (nhanh nhất).** Mở trang web của phần mềm tại **https://hoanhtrung.github.io/diy-quan-ly-dan-cu-thon/**. Lần đầu mở, trang hỏi **Link máy chủ**: dán link `/exec` ở Bước 4 vào và bấm **Kết nối**.
 
 - Link máy chủ chỉ lưu trên máy đang dùng.
 - Phần mềm tự gắn link máy chủ vào các đường link gửi cho trưởng thôn và người dân, nên người nhận không phải nhập lại.

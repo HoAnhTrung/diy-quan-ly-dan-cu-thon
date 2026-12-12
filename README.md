@@ -5,6 +5,9 @@ Phần mềm **mã nguồn mở, miễn phí** giúp trưởng thôn, tổ dân 
 - **Tác giả:** Hồ Anh Trung – Chuyên viên xã Quế Sơn, TP Đà Nẵng
 - **Giấy phép:** [GNU GPL-3.0](LICENSE). Được dùng, sửa và chia sẻ tự do. Ai phát hành lại bản đã sửa cũng phải công khai mã nguồn và **giữ nguyên tên tác giả**.
 
+**Trang web dùng chung:** https://hoanhtrung.github.io/diy-quan-ly-dan-cu-thon/
+(mở trang, dán link máy chủ của đơn vị mình là dùng được)
+
 ## Tính năng
 
 | Nhóm | Chức năng |
