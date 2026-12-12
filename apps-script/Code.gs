@@ -297,7 +297,7 @@ function doGet(e) {
 }
 
 /* API cho giao diện trên pages.dev: POST {fn, args} → {ok, data | err} */
-const API_HAM = { thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
+const API_HAM = { thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
   luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1, timCCCD: 1,
   nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1 };
 
@@ -501,7 +501,7 @@ function cheCCCD_(s) {
 function capMaXemCCCD(token, ma, phut, luot) {
   const p = phien_(token), cfg = cauHinh_();
   if (p.vaiTro !== 'Cấp xã' || cfg.gmailXa.indexOf(p.email) < 0) throw new Error('Chỉ quản trị cấp xã được cấp mã.');
-  const t = cfg.thon[ma];
+  const t = ma === 'XA' ? { sheetId: p.sheetId, ten: 'Toàn xã' } : cfg.thon[ma];
   if (!t || !t.sheetId) throw new Error('Thôn chưa có dữ liệu.');
   phut = Math.min(Math.max(Number(phut) || 30, 5), 360);
   luot = Math.min(Math.max(Number(luot) || 10, 1), 200);
@@ -511,6 +511,62 @@ function capMaXemCCCD(token, ma, phut, luot) {
   CacheService.getScriptCache().put('MCC_' + code, JSON.stringify({ ma: ma, luot: luot, het: het, nguoiCap: p.email }), phut * 60);
   ghiNhatKy_(t.sheetId, p.email, 'Cấp mã xem CCCD', phut + ' phút, ' + luot + ' lượt');
   return { code: code, phut: phut, luot: luot, thon: t.ten, het: Utilities.formatDate(new Date(het), TZ, 'HH:mm dd/MM/yyyy') };
+}
+
+/** Cấp xã, cán bộ xã: dữ liệu hộ + nhân khẩu cả xã để tổng hợp, tìm kiếm, xuất danh sách (CCCD luôn che). */
+function duLieuToanXa(token) {
+  const p = phien_(token);
+  if (p.vaiTro !== 'Cấp xã' && p.vaiTro !== 'Cán bộ xã') throw new Error('Chỉ tài khoản cấp xã được xem tổng hợp toàn xã.');
+  const cfg = cauHinh_(), thon = [], ho = [], nk = [], loi = [];
+  const BO_HO = { NgayTao: 1, NgayCapNhat: 1, ToaDo: 1, GhiChu: 1 }, BO_NK = { NgayCapNhat: 1, Zalo: 1, LD_NgayDieuTra: 1, LD_ViThe: 1, LD_NoiLam: 1, LD_BHXH: 1, LD_NhuCau: 1, LD_CongViec: 1 };
+  const gon = (o, bo) => { const r = {}; Object.keys(o).forEach(k => { if (o[k] !== '' && !bo[k]) r[k] = o[k]; }); return r; };
+  Object.keys(cfg.thon).map(k => [k, cfg.thon[k].ten, cfg.thon[k].dauMoi || '']).forEach(t => {
+    const c = cfg.thon[t[0]];
+    if (!c || !c.sheetId) return;
+    try {
+      const ss = SpreadsheetApp.openById(c.sheetId);
+      const h = docBang_(ss, 'HO_GIA_DINH'), n = docBang_(ss, 'NHAN_KHAU');
+      h.forEach(x => { const r = gon(x, BO_HO); r.MaThon = t[0]; ho.push(r); });
+      n.forEach(x => { x.CCCD = cheCCCD_(x.CCCD); const r = gon(x, BO_NK); r.MaThon = t[0]; r.Thon = t[1]; nk.push(r); });
+      thon.push({ ma: t[0], ten: t[1], dauMoi: t[2] });
+    } catch (e) { loi.push(t[1] + ': ' + e.message); }
+  });
+  ghiNhatKy_(p.sheetId, p.email, 'Xem tổng hợp toàn xã', thon.length + ' thôn, ' + nk.length + ' nhân khẩu');
+  return { thon: thon, ho: ho, nk: nk, loi: loi, luc: Utilities.formatDate(new Date(), TZ, 'HH:mm dd/MM/yyyy') };
+}
+
+/** Xuất danh sách toàn xã kèm số CCCD đầy đủ: chỉ quản trị cấp xã, dùng 1 lượt mã cấp cho "Toàn xã". */
+function cccdToanXa(token, code, dsMaNK) {
+  const p = phien_(token), cfg = cauHinh_();
+  if (p.vaiTro !== 'Cấp xã' || cfg.gmailXa.indexOf(p.email) < 0) throw new Error('Chỉ quản trị cấp xã được in số CCCD đầy đủ toàn xã.');
+  code = String(code || '').trim().toUpperCase();
+  if (!Array.isArray(dsMaNK) || !dsMaNK.length) throw new Error('Danh sách trống.');
+  if (dsMaNK.length > 60000) throw new Error('Danh sách quá lớn.');
+  const cache = CacheService.getScriptCache(), kSai = 'SAIMCC_' + p.email, sai = Number(cache.get(kSai) || 0);
+  if (sai >= 5) throw new Error('Nhập sai mã quá 5 lần. Thử lại sau 15 phút.');
+  return voiKhoa_(() => {
+    const s = code ? cache.get('MCC_' + code) : null;
+    if (!s) { cache.put(kSai, String(sai + 1), 900); throw new Error('Mã không đúng hoặc đã hết hạn.'); }
+    const o = JSON.parse(s);
+    if (o.ma !== 'XA') throw new Error('Mã này cấp cho 1 thôn. Hãy cấp mã chọn "Toàn xã".');
+    if (o.luot <= 0 || o.het < Date.now()) throw new Error('Mã đã hết lượt hoặc hết hạn.');
+    const nhom = {}, kq = {};
+    dsMaNK.forEach(m => { m = String(m); const k = m.split('-')[0]; (nhom[k] = nhom[k] || {})[m] = 1; });
+    Object.keys(nhom).forEach(ma => {
+      const t = cfg.thon[ma];
+      if (!t || !t.sheetId) return;
+      const ss = SpreadsheetApp.openById(t.sheetId), sh = ss.getSheetByName('NHAN_KHAU'), n = sh.getLastRow() - 1;
+      if (n <= 0) return;
+      const mk = sh.getRange(2, 1, n, 1).getDisplayValues(), cc = sh.getRange(2, COT.NHAN_KHAU.indexOf('CCCD') + 1, n, 1).getDisplayValues();
+      let dem = 0;
+      for (let i = 0; i < n; i++) if (nhom[ma][mk[i][0]]) { kq[mk[i][0]] = cc[i][0]; dem++; }
+      ghiNhatKy_(ss, p.email, 'Xuất danh sách toàn xã kèm số định danh', dem + ' người – mã ' + code);
+    });
+    o.luot--;
+    cache.put('MCC_' + code, JSON.stringify(o), Math.max(1, Math.floor((o.het - Date.now()) / 1000)));
+    cache.remove(kSai);
+    return { cccd: kq, conLai: o.luot };
+  });
 }
 
 /** Danh sách cử tri: trả số định danh đầy đủ cho các nhân khẩu được chọn, dùng 1 lượt mã do quản trị cấp. */
