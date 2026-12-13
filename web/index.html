@@ -165,6 +165,16 @@ details.muc.cs{border-color:#d0bfff} details.muc.cs summary{color:#5f3dc4}
 @media(max-width:640px){.o2,.o3{grid-template-columns:1fr}nav{gap:4px;padding:8px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:7px 2px;font-size:12px;white-space:normal;line-height:1.25}header .ten{font-size:16px}nav{top:54px}
   .an-dd{display:none}th,td{padding:8px 6px;font-size:14px}}
 /* ===== Trợ lý hỏi đáp + bảng tin ===== */
+.nut-tl{position:fixed;right:18px;bottom:18px;z-index:15;border:0;border-radius:50%;width:62px;height:62px;font-size:30px;line-height:1;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b6e4f,#7048e8);box-shadow:0 6px 18px rgba(0,0,0,.28);animation:nhayTL 2.4s ease-in-out 3}
+.nut-tl:hover{transform:scale(1.06)}
+@keyframes nhayTL{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.khung-tl{position:fixed;right:18px;bottom:18px;z-index:15;width:min(460px,calc(100vw - 36px));height:min(760px,calc(100vh - 36px));background:#f4f7f6;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.32);display:flex;flex-direction:column;overflow:hidden}
+.khung-tl-dau{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;background:#0b6e4f;color:#fff;font-size:17px;flex:none}
+.khung-tl-dau .nut-thoat{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:20px;padding:0 14px;height:38px;font-size:15px;font-weight:700;cursor:pointer;flex:none}
+.tai-mau{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff4e6;border-radius:10px;padding:6px 10px;margin-top:6px}.tai-mau b{font-weight:600}
+.khung-tl-than{flex:1;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
+.khung-tl .hd-cot{grid-template-columns:1fr}.khung-tl .bt-khung{height:170px}.khung-tl .hd-hoi .nut span{display:none}
+@media(max-width:640px){.khung-tl{inset:0;width:auto;height:auto;border-radius:0}.nut-tl{right:12px;bottom:12px;width:58px;height:58px}}
 nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
 .nut-mic{border:0;background:#fff0f6;color:#c2255c;border-radius:50%;width:44px;height:44px;min-width:44px;font-size:20px;cursor:pointer;flex:none}
 .nut-mic.dang-nghe{background:#e03131;color:#fff;animation:nhip 1s infinite}
@@ -236,8 +246,7 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
     <div class="phai"><button onclick="taiLai()">⟳</button><button onclick="dangXuat()">Thoát</button></div>
   </header>
   <nav>
-    <button data-tab="hd" class="chon" onclick="moTab('hd')">🤖 Trợ lý</button>
-    <button data-tab="ho" onclick="moTab('ho')">🏠 Hộ gia đình</button>
+    <button data-tab="ho" class="chon" onclick="moTab('ho')">🏠 Hộ gia đình</button>
     <button data-tab="nk" onclick="moTab('nk')">👥 Nhân khẩu</button>
     <button data-tab="ld" onclick="moTab('ld')">💼 Lao động</button>
     <button data-tab="bd" onclick="moTab('bd')">🔄 Biến động</button>
@@ -251,8 +260,8 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
   </nav>
   <main>
     <div id="daySK"></div><div id="dayTB"></div><div id="daySL"></div>
-    <div id="tab-hd">
-      <div class="hd-dau"><h2>🤖 Trợ lý Trưởng thôn</h2><div class="t2" id="hdChao">Đang tải…</div>
+    <div id="tab-hd" class="khung-tl an" role="dialog" aria-label="Trợ lý Trưởng thôn"><div class="khung-tl-dau"><b>🤖 Trợ lý Trưởng thôn</b><button class="nut-thoat" onclick="dongTL()" title="Thoát, thu về nút nổi" aria-label="Thoát trợ lý">✕ Thoát</button></div><div class="khung-tl-than" id="khungTLThan">
+      <div class="hd-dau"><div class="t2" id="hdChao">Đang tải…</div>
         <div class="hd-hoi"><textarea id="hdCau" rows="1" placeholder="Bác hỏi gì cứ gõ hoặc bấm 🎤 để nói…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();hoiHD()}"></textarea>
           <button class="nut-mic" title="Bấm để nói" onclick="nghe(this,$('hdCau'),hoiHD)">🎤</button><button class="nut" style="background:#fff;color:#0b6e4f" onclick="hoiHD()">➤ <span>Hỏi</span></button></div>
         <div class="hd-goiy" id="hdGoiY"></div></div>
@@ -262,7 +271,7 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
         <div class="bt"><h3>📚 Kế hoạch, văn bản mới <small onclick="moKhoTL()">Xem tất cả</small></h3><div class="bt-khung" id="btTL"></div></div>
       </div>
       <div id="hdQT"></div>
-    </div>
+    </div></div>
     <div id="tab-ho" class="an">
       <div class="tim-hop">
         <div class="tim-o"><span class="tim-kinh">🔍</span>
@@ -342,6 +351,7 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
       <div class="t2" style="margin-top:6px">Nhìn xa: hộ gom thành <b>vòng số</b> (bấm để phóng to) · Nhìn gần: 🟢 Bình thường · 🔴 Nghèo · 🟠 Cận nghèo · 🟣 Chính sách · Đường <b style="color:#c92a2a">đỏ</b>: ranh giới xã, <b style="color:#e8590c">cam</b>: ranh giới xã cũ, <b style="color:#d9a400">vàng</b>: ranh giới thôn.</div>
       </div>
     </div>
+    <button id="nutTL" class="nut-tl" onclick="moTL()" title="Hỏi Trợ lý Trưởng thôn" aria-label="Mở Trợ lý Trưởng thôn">🤖</button>
   </main>
 </section>
 
@@ -424,7 +434,7 @@ function vaoUngDung(){
   $('dangNhap').classList.add('an');$('ungDung').classList.remove('an');
   $('tenThon').textContent='Thôn '+PHIEN.thon.ten;
   $('vaiTro').innerHTML=esc(PHIEN.vaiTro)+'<span class="an-dd"> · '+esc(PHIEN.email)+'</span>';
-  napChonThon();HD.ds=null;moTab('hd');taiLai();
+  napChonThon();HD.ds=null;dongTL();moTab('ho');taiLai();
 }
 function hinhMo(){
   if(!PHIEN){$('hinhMo').style.backgroundImage='';return}
@@ -454,7 +464,7 @@ function taiLai(){hinhMo();
 function veTatCa(){try{veBangTinTB()}catch(e){}veHo();veLoc();veNK();veLD();veBD();veTK();veThongBao();veKK();veSK();veDK();try{veSaoLuu()}catch(e){}}
 function moTab(t){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('chon',b.dataset.tab===t));
-  ['hd','ho','nk','ld','bd','tk','map','vb','gd','xd','xa','tn'].forEach(x=>$('tab-'+x).classList.toggle('an',x!==t));if(t==='hd')veTabHD();if(t==='xd')veTabXD();if(t==='xa')veTabXa();if(t==='tn')veTabTN();if(t==='map')veBanDo();if(t==='vb'&&!$('vbSoan'))veTabVB();if(t==='gd')veTabGD();
+  ['ho','nk','ld','bd','tk','map','vb','gd','xd','xa','tn'].forEach(x=>$('tab-'+x).classList.toggle('an',x!==t));if(t==='xd')veTabXD();if(t==='xa')veTabXa();if(t==='tn')veTabTN();if(t==='map')veBanDo();if(t==='vb'&&!$('vbSoan'))veTabVB();if(t==='gd')veTabGD();
 }
 
 /* ---------- HỘ GIA ĐÌNH ---------- */
@@ -3138,7 +3148,10 @@ function inGM(){
 /* ---------- TRỢ LÝ HỎI ĐÁP THEO TÀI LIỆU + BẢNG TIN ---------- */
 // Mục này không gửi dữ liệu nhân khẩu đi đâu: chỉ gửi câu hỏi và dùng tài liệu xã đã nạp.
 const HD={ds:null,loai:[],cfg:null,coAI:false,quanTri:false,lichSu:[],sua:null};
-const ICON_TL={'Kế hoạch của xã':'🗓','Văn bản pháp luật':'⚖️','Nghị quyết, chỉ thị':'📜','Hướng dẫn, quy trình':'🧭','Thông báo':'📢','Khác':'📄'};
+const ICON_TL={'Kế hoạch của xã':'🗓','Văn bản pháp luật':'⚖️','Nghị quyết, chỉ thị':'📜','Hướng dẫn, quy trình':'🧭','Văn bản mẫu, biểu mẫu':'📝','Thông báo':'📢','Khác':'📄'};
+function moTL(){$('tab-hd').classList.remove('an');$('nutTL').classList.add('an');veTabHD();if(window.innerWidth>640)setTimeout(()=>{try{$('hdCau').focus()}catch(e){}},60)}
+function dongTL(){$('tab-hd').classList.add('an');$('nutTL').classList.remove('an');if(nghe.r)try{nghe.r.stop()}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.phu-nen')&&!$('tab-hd').classList.contains('an'))dongTL()});
 function veTabHD(){
   if(HD.ds){veHD();return}
   goi('dsTaiLieu',TOKEN).then(d=>{Object.assign(HD,d);veHD()}).catch(e=>{$('hdChao').textContent=e.message});
@@ -3166,7 +3179,7 @@ function veBangTinTL(){
 function chuTL(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[\*\-]\s+/gm,'• ')}
 function hoiHD(){
   const q=$('hdCau').value.trim();if(q.length<3)return bao('Bác nhập câu hỏi giúp');
-  const muc={q,kq:null,cho:true};HD.lichSu.unshift(muc);HD.lichSu=HD.lichSu.slice(0,10);$('hdCau').value='';veLichSuHD();
+  const muc={q,kq:null,cho:true,mau:timMau(q)};HD.lichSu.unshift(muc);HD.lichSu=HD.lichSu.slice(0,10);$('hdCau').value='';veLichSuHD();
   goi('hoiTroLy',TOKEN,q).then(kq=>{muc.kq=kq;muc.cho=false;veLichSuHD()}).catch(e=>{muc.cho=false;muc.kq={coThongTin:false,traLoi:'⚠ '+e.message,nguon:[]};veLichSuHD()});
 }
 function hoiWebHD(i){
@@ -3180,6 +3193,8 @@ function veLichSuHD(){
     const k=m.kq||{};
     let h=`<div class="hd-tl ${k.coThongTin?'':'khong'}"><div class="hoi">❓ ${esc(m.q)}</div><div class="noi" id="hdNoi${i}">${chuTL(k.traLoi)}</div>`;
     if(k.nguon&&k.nguon.length)h+=`<div class="hd-ng">📌 <b>Căn cứ:</b> ${k.nguon.map(n=>`<a href="#" onclick="xemTL('${esc(n.maTL)}');return false">${esc(n.ten)}${n.soHieu?' ('+esc(n.soHieu)+')':''}</a>${n.trich?` – <i>“${esc(n.trich)}”</i>`:''}`).join('<br>')}</div>`;
+    const dsMau=(m.mau||[]).slice();(k.nguon||[]).forEach(n=>{const t=(HD.ds||[]).find(x=>x.MaTL===n.maTL);if(t&&t.coTep&&!dsMau.includes(t))dsMau.push(t)});
+    if(dsMau.length)h+=`<div class="hd-ng" style="background:#fff9db">📝 <b>Mẫu có sẵn để tải về:</b>${dsMau.map(t=>`<div class="tai-mau"><b>${esc(t.Ten)}</b><button class="nut lam" style="padding:4px 10px;min-height:32px" onclick="taiTL('${esc(t.MaTL)}')">⬇ Tải</button></div>`).join('')}</div>`;
     if(k.doan&&k.doan.length)h+=k.doan.map(d=>`<div class="hd-ng"><a href="#" onclick="xemTL('${esc(d.maTL)}');return false">${esc(d.ten)}</a><div style="white-space:pre-wrap">${esc(d.trich)}…</div></div>`).join('');
     h+=`<div class="thanh" style="margin:8px 0 0"><button class="nut vien" style="padding:5px 10px;min-height:34px" onclick="docTo('hdNoi${i}')">🔊 Đọc to</button>`;
     if(HD.coAI&&!m.web)h+=`<button class="nut lam" style="padding:5px 10px;min-height:34px" onclick="hoiWebHD(${i})">🌐 Tìm thêm trên trang chính thống</button>`;
@@ -3211,35 +3226,45 @@ function nghe(nut,o,xong){
   try{r.start();bao('🎤 Đang nghe… bác nói đi')}catch(e){nut.classList.remove('dang-nghe');nghe.r=null}
 }
 /* kho tài liệu */
-function moKhoTL(){
-  hop(`<h2>📚 Kho tài liệu (${(HD.ds||[]).length})</h2><input id="khoTim" placeholder="🔍 Tìm tên tài liệu…" oninput="veKhoTL()"><div id="khoDS"></div><div class="hang-nut"><button class="nut vien" onclick="dongHop()">Đóng</button></div>`);veKhoTL();
+function moKhoTL(mau){HD.khoMau=!!mau;
+  hop(`<h2>${mau?'📝 Văn bản mẫu, biểu mẫu':'📚 Kho tài liệu ('+(HD.ds||[]).length+')'}</h2><input id="khoTim" placeholder="🔍 ${mau?'Tìm mẫu: biên bản, giấy mời, tờ trình…':'Tìm tên tài liệu…'}" oninput="veKhoTL()"><div id="khoDS"></div><div class="hang-nut"><button class="nut vien" onclick="dongHop()">Đóng</button></div>`);veKhoTL();
 }
 function veKhoTL(){const q=boDau($('khoTim').value);
-  $('khoDS').innerHTML=(HD.ds||[]).filter(t=>!q||boDau(t.Ten+' '+t.SoHieu+' '+t.Loai).includes(q)).map(t=>`<div class="tl-dong"><span style="font-size:22px">${ICON_TL[t.Loai]||'📄'}</span><div class="t1"><b>${esc(t.Ten)}</b><div class="t2" style="font-size:13px">${esc(t.Loai)}${t.SoHieu?' · '+esc(t.SoHieu):''}${t.NgayBH?' · ban hành '+esc(t.NgayBH):''}</div></div><button class="nut vien" onclick="xemTL('${esc(t.MaTL)}')">Xem</button></div>`).join('')||'<div class="t2">Chưa có tài liệu.</div>'}
-function hoiVeTL(ma){const t=(HD.ds||[]).find(x=>x.MaTL===ma);dongHop();moTab('hd');window.scrollTo(0,0);$('hdCau').value=t?'Theo văn bản "'+t.Ten+'", ':'';$('hdCau').focus()}
+  $('khoDS').innerHTML=(HD.ds||[]).filter(t=>(!HD.khoMau||t.coTep||/mẫu/i.test(t.Loai))&&(!q||q.split(' ').every(w=>boDau(t.Ten+' '+t.SoHieu+' '+t.Loai+' '+t.TomTat).includes(w)))).map(t=>`<div class="tl-dong"><span style="font-size:22px">${ICON_TL[t.Loai]||'📄'}</span><div class="t1"><b>${esc(t.Ten)}</b><div class="t2" style="font-size:13px">${esc(t.Loai)}${t.SoHieu?' · '+esc(t.SoHieu):''}${t.NgayBH?' · ban hành '+esc(t.NgayBH):''}</div></div>${t.coTep?`<button class="nut lam" onclick="taiTL('${esc(t.MaTL)}')">⬇ Tải</button>`:''}<button class="nut vien" onclick="xemTL('${esc(t.MaTL)}')">Xem</button></div>`).join('')||`<div class="t2">${HD.khoMau?'Chưa có văn bản mẫu nào. Quản trị xã nạp mẫu (chọn loại Văn bản mẫu, biểu mẫu).':'Chưa có tài liệu.'}</div>`}
+function hoiVeTL(ma){const t=(HD.ds||[]).find(x=>x.MaTL===ma);dongHop();moTL();$('khungTLThan').scrollTop=0;$('hdCau').value=t?'Theo văn bản "'+t.Ten+'", ':'';$('hdCau').focus()}
 function xemTL(ma){cho(true);goi('xemTaiLieu',TOKEN,ma).then(r=>{cho(false);const t=r.tl;
   hop(`<h2>${ICON_TL[t.Loai]||'📄'} ${esc(t.Ten)}</h2><div class="t2">${esc(t.Loai)}${t.SoHieu?' · '+esc(t.SoHieu):''}${t.NgayBH?' · ban hành '+esc(t.NgayBH):''} · nạp ${esc(t.NgayTai)}</div>
   ${t.TomTat?`<div style="margin:8px 0">${esc(t.TomTat)}</div>`:''}${/^https:\/\//.test(t.Nguon)?`<div class="t2" style="margin-bottom:6px">🔗 Nguồn: <a href="${esc(t.Nguon)}" target="_blank" rel="noopener">${esc(t.Nguon)}</a></div>`:''}
   <div class="tl-noi">${esc(r.noiDung)}</div>
-  <div class="hang-nut"><button class="nut vien" onclick="dongHop()">Đóng</button><button class="nut" onclick="hoiVeTL('${esc(t.MaTL)}')">❓ Hỏi về văn bản này</button></div>`)}).catch(e=>{cho(false);bao(e.message)})}
+  <div class="hang-nut"><button class="nut vien" onclick="dongHop()">Đóng</button>${t.coTep?`<button class="nut lam" onclick="taiTL('${esc(t.MaTL)}')">⬇ Tải file gốc</button>`:''}<button class="nut" onclick="hoiVeTL('${esc(t.MaTL)}')">❓ Hỏi về văn bản này</button></div>`)}).catch(e=>{cho(false);bao(e.message)})}
+function taiTL(ma){cho(true);goi('taiTepTL',TOKEN,ma).then(r=>{cho(false);const bin=atob(r.b64),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:r.mime||'application/octet-stream'}));a.download=r.ten||'van-ban-mau';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);bao('⬇ Đã tải: '+r.ten)}).catch(e=>{cho(false);bao(e.message)})}
+/* tìm văn bản mẫu khớp câu hỏi */
+function timMau(q){const coMau=(HD.ds||[]).filter(t=>t.coTep);if(!coMau.length)return [];
+  const w=boDau(q).split(/[^a-z0-9]+/).filter(x=>x.length>1&&!['mau','van','ban','bieu','tai','cho','toi','xin','can','co','khong','nao','gi','ve','cua','la','va','mot','cac'].includes(x));
+  const hoiMau=/mẫu|biểu|form|tải/i.test(q);
+  return coMau.map(t=>{const ten=boDau(t.Ten+' '+t.TomTat+' '+t.SoHieu);return {t,d:w.filter(x=>ten.includes(x)).length}}).filter(x=>x.d>=(hoiMau?1:2)).sort((a,b)=>b.d-a.d).filter((x,i,l)=>x.d>=Math.min(2,l[0].d)).slice(0,4).map(x=>x.t)}
 /* quản trị: nạp tri thức */
 function veQTHD(){
   const el=$('hdQT');if(!el)return;
-  if(!HD.quanTri){el.innerHTML=`<div class="thanh"><button class="nut vien" onclick="moKhoTL()">📚 Kho tài liệu (${(HD.ds||[]).length})</button></div>`;return}
+  if(!HD.quanTri){el.innerHTML=`<div class="thanh"><button class="nut vien" onclick="moKhoTL()">📚 Kho tài liệu (${(HD.ds||[]).length})</button><button class="nut vien" onclick="moKhoTL(1)">📝 Văn bản mẫu</button></div>`;return}
   el.innerHTML=`<div class="the" style="cursor:default;border-left-color:#7048e8"><h3 style="margin:0 0 6px">🧠 Nạp tri thức cho trợ lý <span class="t2" style="font-size:13px;font-weight:400">(chỉ quản trị xã thấy mục này)</span></h3>
     <div class="t2">Nạp kế hoạch của xã, văn bản pháp luật, hướng dẫn. Trợ lý chỉ trả lời theo những gì đã nạp và ghi rõ văn bản nguồn.${HD.coAI?'':' <b style="color:#c92a2a">Chưa có khóa Gemini nên trợ lý mới tìm đoạn theo từ khóa; điền khóa ở trang QUAN_TRI của file cấu hình để bật trả lời bằng AI.</b>'}</div>
     <div class="thanh" style="margin-top:8px"><button class="nut" onclick="moFormTL()">＋ Nạp từ file</button><button class="nut lam" onclick="moFormTL(null,'link')">🔗 Nạp từ link</button><button class="nut vien" onclick="moFormTL(null,'dan')">✍ Dán chữ</button>
-      <button class="nut vien" onclick="moCaiDatHD()">⚙ Tùy chỉnh trợ lý</button><button class="nut vien" onclick="moNhatKyHD()">📝 Câu hỏi gần đây</button></div>
+      <button class="nut vien" onclick="moKhoTL(1)">📝 Văn bản mẫu</button><button class="nut vien" onclick="moCaiDatHD()">⚙ Tùy chỉnh trợ lý</button><button class="nut vien" onclick="moNhatKyHD()">📝 Câu hỏi gần đây</button></div>
     ${(HD.ds||[]).map(t=>`<div class="tl-dong"><span style="font-size:22px">${ICON_TL[t.Loai]||'📄'}</span><div class="t1"><b>${esc(t.Ten)}</b><div class="t2" style="font-size:13px">${esc(t.Loai)}${t.SoHieu?' · '+esc(t.SoHieu):''} · ${Number(t.SoKyTu||0).toLocaleString('vi-VN')} ký tự · ${esc(t.NgayTai)}${t.Nguon?' · có link nguồn':''}</div></div>
       <button class="nut vien" onclick="xemTL('${esc(t.MaTL)}')">Xem</button><button class="nut vien" onclick="moFormTL('${esc(t.MaTL)}')">✏️</button><button class="nut do" onclick="xoaTL('${esc(t.MaTL)}')">🗑</button></div>`).join('')||'<div class="t2" style="margin-top:8px">Chưa nạp tài liệu nào.</div>'}</div>`;
 }
 function moFormTL(ma,cach){
-  const t=ma?(HD.ds||[]).find(x=>x.MaTL===ma)||{}:{};HD.sua=ma||null;
+  const t=ma?(HD.ds||[]).find(x=>x.MaTL===ma)||{}:{};HD.sua=ma||null;HD.tep=null;
   hop(`<h2>${ma?'✏️ Sửa tài liệu':'🧠 Nạp tri thức'}</h2>
   ${ma?'':`<div class="thanh" style="margin:4px 0 8px">
-    <label class="nut vien" style="display:inline-flex;align-items:center;cursor:pointer">📎 Chọn file (PDF, Word .docx, ảnh, .txt)<input type="file" id="tlFile" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" style="display:none" onchange="docFileTL(this.files[0])"></label></div>
+    <label class="nut vien" style="display:inline-flex;align-items:center;cursor:pointer">📎 Chọn file (PDF, Word, Excel, ảnh, .txt)<input type="file" id="tlFile" accept=".pdf,.docx,.doc,.xlsx,.xls,.txt,.md,.png,.jpg,.jpeg,.webp" style="display:none" onchange="docFileTL(this.files[0])"></label></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 8px"><input type="checkbox" id="tlGiuTep" style="width:auto"> Lưu cả file gốc để trưởng thôn tải về (dùng cho văn bản mẫu, biểu mẫu)</label>
     <div style="display:flex;gap:6px"><input id="tlLink" placeholder="hoặc dán link trang chính thống, ví dụ trang văn bản của xã, thành phố" style="flex:1"><button class="nut lam" onclick="layLinkTL()">Lấy nội dung</button></div>`}
-  <div class="o2"><div><label>Tên tài liệu *</label><input id="tlTen" value="${esc(t.Ten||'')}"></div><div><label>Loại</label><select id="tlLoai">${opts(HD.loai,t.Loai||'Kế hoạch của xã')}</select></div></div>
+  <div class="o2"><div><label>Tên tài liệu *</label><input id="tlTen" value="${esc(t.Ten||'')}"></div><div><label>Loại</label><select id="tlLoai" onchange="if(/mẫu/i.test(this.value)&&$('tlGiuTep'))$('tlGiuTep').checked=true">${opts(HD.loai,t.Loai||'Kế hoạch của xã')}</select></div></div>
+  ${ma?`<div class="thanh" style="margin:6px 0">${t.coTep?`<span>📎 Có file gốc</span><button class="nut vien" onclick="taiTL('${esc(ma)}')">⬇ Tải</button><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="tlBoTep" style="width:auto"> Bỏ file gốc</label>`:'<span class="t2">Chưa có file gốc.</span>'}
+    <label class="nut vien" style="display:inline-flex;align-items:center;cursor:pointer">📎 ${t.coTep?'Thay':'Thêm'} file gốc để tải về<input type="file" style="display:none" onchange="HD.tep=this.files[0]||null;$('tlTepMoi').textContent=HD.tep?'Sẽ lưu: '+HD.tep.name:''"></label><span class="t2" id="tlTepMoi"></span><input type="checkbox" id="tlGiuTep" checked style="display:none"></div>`:''}
   <div class="o3"><div><label>Số, ký hiệu</label><input id="tlSo" value="${esc(t.SoHieu||'')}" placeholder="VD: 12/KH-UBND"></div><div><label>Ngày ban hành</label><input id="tlNgay" value="${esc(t.NgayBH||'')}" placeholder="dd/mm/yyyy"></div><div><label>Link nguồn</label><input id="tlNguon" value="${esc(t.Nguon||'')}" placeholder="https://…"></div></div>
   <label>Tóm tắt (không bắt buộc)</label><input id="tlTom" value="${esc(t.TomTat||'')}">
   <label>Nội dung <span class="t2" id="tlDem"></span></label><textarea id="tlND" rows="10" placeholder="${ma?'Đang tải nội dung…':'Chọn file, dán link hoặc dán chữ vào đây. Bác kiểm tra, sửa chữ sai trước khi lưu.'}" oninput="$('tlDem').textContent='('+this.value.length.toLocaleString('vi-VN')+' ký tự)'"></textarea>
@@ -3260,9 +3285,11 @@ function moiDocAI(buf,mime){
 function docAITL(){const o=HD.ocr;if(!o)return;if(o.buf.byteLength>14*1024*1024)return bao('File quá lớn để AI đọc (tối đa 14 MB)');
   cho(true);goi('aiDocTep',TOKEN,b64(o.buf),o.mime).then(r=>{cho(false);datND(r.noiDung);$('tlOCR').innerHTML='<div class="t2">✔ AI đã đọc xong, bác soát lại chữ trước khi lưu.</div>'}).catch(e=>{cho(false);bao(e.message)})}
 function docFileTL(f){
-  if(!f)return;const ten=f.name.replace(/\.[^.]+$/,''),duoi=(f.name.split('.').pop()||'').toLowerCase();$('tlOCR').innerHTML='';
+  if(!f)return;HD.tep=f;const ten=f.name.replace(/\.[^.]+$/,''),duoi=(f.name.split('.').pop()||'').toLowerCase();$('tlOCR').innerHTML='';
+  if(/^(docx|xlsx|doc|xls)$/.test(duoi)&&$('tlGiuTep'))$('tlGiuTep').checked=true;
   if(f.size>30*1024*1024)return bao('File quá lớn (tối đa 30 MB)');
-  if(duoi==='doc')return bao('File Word cũ (.doc): bác mở bằng Word, lưu thành .docx hoặc PDF rồi chọn lại');
+  if(/^(doc|xls|xlsx)$/.test(duoi)){if(!$('tlTen').value)$('tlTen').value=ten;$('tlGiuTep').checked=true;if(/mẫu/i.test(HD.loai.join()))$('tlLoai').value=HD.loai.find(x=>/mẫu/i.test(x));
+    return bao('Loại file này máy chưa đọc được chữ. Sẽ lưu file gốc để tải về; bác ghi tóm tắt nội dung mẫu để trợ lý tìm được.')}
   cho(true);
   const xong=(chu)=>{cho(false);datND(chu,ten)};
   if(['txt','md'].includes(duoi))return f.text().then(xong).catch(e=>{cho(false);bao(e.message)});
@@ -3281,9 +3308,11 @@ function layLinkTL(){
     cho(false);datND(r.noiDung,r.ten);bao('Đã lấy nội dung trang. Bác xóa bớt phần menu, quảng cáo thừa trước khi lưu.')}).catch(e=>{cho(false);bao(e.message)})}
 function luuTL(){
   const d={MaTL:HD.sua||'',Ten:$('tlTen').value.trim(),Loai:$('tlLoai').value,SoHieu:$('tlSo').value.trim(),NgayBH:$('tlNgay').value.trim(),Nguon:$('tlNguon').value.trim(),TomTat:$('tlTom').value.trim(),NoiDung:$('tlND').value};
-  if(!d.Ten)return bao('Bác nhập tên tài liệu');if(!HD.sua&&d.NoiDung.trim().length<20)return bao('Chưa có nội dung tài liệu');
+  const tep=($('tlGiuTep')&&$('tlGiuTep').checked)?HD.tep:null;if(HD.sua&&$('tlBoTep')&&$('tlBoTep').checked&&!tep)d.BoTep=1;
+  if(tep&&tep.size>15*1024*1024)return bao('File gốc quá lớn để lưu (tối đa 15 MB)');
+  if(!d.Ten)return bao('Bác nhập tên tài liệu');if(!HD.sua&&d.NoiDung.trim().length<20&&!tep)return bao('Chưa có nội dung tài liệu');
   if(/\b\d{12}\b/.test(d.NoiDung)&&!confirm('Nội dung có dãy 12 số (giống số CCCD). Tài liệu cho trợ lý không nên chứa thông tin riêng của người dân. Vẫn lưu?'))return;
-  cho(true);goi('luuTaiLieu',TOKEN,d).then(r=>{cho(false);Object.assign(HD,r);dongHop();veHD();bao('✔ Đã lưu vào kho tri thức')}).catch(e=>{cho(false);bao(e.message)})}
+  cho(true);(tep?tep.arrayBuffer().then(buf=>{d.Tep={b64:b64(buf),ten:tep.name,mime:tep.type||''}}):Promise.resolve()).then(()=>goi('luuTaiLieu',TOKEN,d)).then(r=>{cho(false);Object.assign(HD,r);dongHop();veHD();bao('✔ Đã lưu vào kho tri thức')}).catch(e=>{cho(false);bao(e.message)})}
 function xoaTL(ma){const t=(HD.ds||[]).find(x=>x.MaTL===ma);if(!t||!confirm('Xóa tài liệu "'+t.Ten+'" khỏi kho tri thức?'))return;
   cho(true);goi('xoaTaiLieu',TOKEN,ma).then(r=>{cho(false);Object.assign(HD,r);veHD();bao('Đã xóa')}).catch(e=>{cho(false);bao(e.message)})}
 function moCaiDatHD(){

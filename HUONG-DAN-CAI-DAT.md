@@ -121,7 +121,8 @@ Dữ liệu không bị ảnh hưởng khi cập nhật.
 | Sửa mã xong mà trang web không đổi | Phải triển khai **Phiên bản mới** như mục Cập nhật |
 | Mở link bị lỗi khi đăng nhập nhiều Gmail | Mở bằng tab ẩn danh, hoặc xóa đoạn `/u/0/`, `/u/1/` trong link |
 | Các nút AI báo chưa cấu hình | Điền khóa Gemini vào sheet QUAN_TRI, ô B4 |
-| Trợ lý trả lời "chưa có trong tài liệu" | Quản trị đăng nhập, vào tab Trợ lý, mục Nạp tri thức, tải lên kế hoạch, văn bản của đơn vị |
+| Trợ lý trả lời "chưa có trong tài liệu" | Quản trị đăng nhập, bấm nút 🤖 ở góc màn hình, mục Nạp tri thức, tải lên kế hoạch, văn bản của đơn vị |
+| Muốn cho trưởng thôn tải văn bản mẫu | Khi nạp, chọn loại "Văn bản mẫu, biểu mẫu" và đánh dấu "Lưu cả file gốc". File gốc nằm trong thư mục Tai lieu Tro ly trên Drive của tài khoản quản trị (không chia sẻ ra ngoài) |
 | Đã cài bản cũ, muốn có Trợ lý | Dán Code.gs mới vào Apps Script, Triển khai > Quản lý > sửa > Phiên bản mới; đưa lại thư mục web (gồm web/lib) lên Cloudflare Pages |
 
 ---

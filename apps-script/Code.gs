@@ -308,7 +308,7 @@ function doGet(e) {
 }
 
 /* API cho giao diện trên pages.dev: POST {fn, args} → {ok, data | err} */
-const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
+const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
   luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1, timCCCD: 1,
   nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1, guiGopY: 1, dsGopY: 1, traLoiGopY: 1 };
 
@@ -2168,10 +2168,10 @@ function layRanhGioi(token) {
    Quản trị cấp xã tải kế hoạch, văn bản pháp luật, hướng dẫn lên (lưu ở file cấu hình: TAI_LIEU + TL_DOAN).
    Trưởng thôn hỏi → tìm đoạn liên quan → AI trả lời CHỈ dựa trên các đoạn đó, ghi rõ văn bản nguồn.
    Mục này KHÔNG đọc dữ liệu nhân khẩu, nên không gửi thông tin người dân ra ngoài. */
-const TL_LOAI = ['Kế hoạch của xã', 'Văn bản pháp luật', 'Nghị quyết, chỉ thị', 'Hướng dẫn, quy trình', 'Thông báo', 'Khác'];
-const COT_TL = ['MaTL', 'Ten', 'Loai', 'SoHieu', 'NgayBH', 'SoKyTu', 'SoDoan', 'NguoiTai', 'NgayTai', 'TomTat', 'Nguon'];
+const TL_LOAI = ['Kế hoạch của xã', 'Văn bản pháp luật', 'Nghị quyết, chỉ thị', 'Hướng dẫn, quy trình', 'Văn bản mẫu, biểu mẫu', 'Thông báo', 'Khác'];
+const COT_TL = ['MaTL', 'Ten', 'Loai', 'SoHieu', 'NgayBH', 'SoKyTu', 'SoDoan', 'NguoiTai', 'NgayTai', 'TomTat', 'Nguon', 'TepID', 'TenTep', 'KieuTep'];
 const COT_HD = ['ThoiGian', 'Email', 'Thon', 'CauHoi', 'CoThongTin', 'Nguon'];
-const TL_TOI_DA = 800000, TL_DOAN_DAI = 1500;
+const TL_TOI_DA = 800000, TL_DOAN_DAI = 1500, TEP_TOI_DA = 15 * 1024 * 1024;
 
 function bangCfg_(ten, td) {
   const ss = cfgSS_();
@@ -2184,8 +2184,8 @@ function bangCfg_(ten, td) {
   }
   return sh;
 }
-function bangTL_() { const sh = bangCfg_('TAI_LIEU', ['Mã', 'Tên tài liệu', 'Loại', 'Số, ký hiệu', 'Ngày ban hành', 'Số ký tự', 'Số đoạn', 'Người tải', 'Ngày tải', 'Tóm tắt', 'Nguồn (link)']);
-  if (sh.getRange(1, COT_TL.length).getValue() === '') sh.getRange(1, COT_TL.length).setValue('Nguồn (link)').setFontWeight('bold');
+function bangTL_() { const sh = bangCfg_('TAI_LIEU', ['Mã', 'Tên tài liệu', 'Loại', 'Số, ký hiệu', 'Ngày ban hành', 'Số ký tự', 'Số đoạn', 'Người tải', 'Ngày tải', 'Tóm tắt', 'Nguồn (link)', 'File gốc (Drive)', 'Tên file', 'Kiểu file']);
+  if (sh.getRange(1, COT_TL.length).getValue() === '') sh.getRange(1, 11, 1, 4).setValues([['Nguồn (link)', 'File gốc (Drive)', 'Tên file', 'Kiểu file']]).setFontWeight('bold');
   return sh; }
 function bangTLD_() { return bangCfg_('TL_DOAN', ['Mã tài liệu', 'STT', 'Nội dung']); }
 function bangHD_() { return bangCfg_('HOI_DAP', ['Thời gian', 'Người hỏi', 'Thôn', 'Câu hỏi', 'Có trong tài liệu', 'Văn bản nguồn']); }
@@ -2195,6 +2195,17 @@ function docTL_() {
   if (n < 1) return [];
   return sh.getRange(2, 1, n, COT_TL.length).getDisplayValues().filter(r => r[0]).map(r => { const o = {}; COT_TL.forEach((k, j) => o[k] = r[j]); return o; });
 }
+/** Bỏ mã file Drive trước khi gửi về máy, chỉ báo có file gốc hay không. */
+function tlRa_(x) { const o = Object.assign({}, x); o.coTep = !!x.TepID; delete o.TepID; return o; }
+/** Thư mục riêng (không chia sẻ) chứa file gốc của tài liệu, văn bản mẫu. */
+function thuMucTL_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('TL_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = layThuMuc_().createFolder('Tai lieu Tro ly');
+  props.setProperty('TL_FOLDER_ID', f.getId());
+  return f;
+}
+function boTep_(id) { if (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} } }
 function docDoan_() {
   const sh = bangTLD_(), n = sh.getLastRow() - 1;
   if (n < 1) return [];
@@ -2213,7 +2224,7 @@ function cfgHD_() {
 /** Danh sách tài liệu + cài đặt trợ lý (mọi tài khoản đã đăng nhập). */
 function dsTaiLieu(token) {
   const p = phien_(token);
-  return { ds: docTL_().reverse(), loai: TL_LOAI, cfg: cfgHD_(), coAI: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'), quanTri: p.vaiTro === 'Cấp xã' };
+  return { ds: docTL_().reverse().map(tlRa_), loai: TL_LOAI, cfg: cfgHD_(), coAI: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY'), quanTri: p.vaiTro === 'Cấp xã' };
 }
 
 /** Xem toàn văn một tài liệu. */
@@ -2222,7 +2233,7 @@ function xemTaiLieu(token, ma) {
   const tl = docTL_().find(x => x.MaTL === String(ma));
   if (!tl) throw new Error('Không tìm thấy tài liệu.');
   const nd = docDoan_().filter(d => d.ma === tl.MaTL).sort((a, b) => a.stt - b.stt).map(d => d.nd).join('\n');
-  return { tl: tl, noiDung: nd };
+  return { tl: tlRa_(tl), noiDung: nd };
 }
 
 function chiaDoan_(vb) {
@@ -2244,19 +2255,32 @@ function luuTaiLieu(token, d) {
   const p = phien_(token); laQuanTri_(p); d = d || {};
   const ten = sach_(d.Ten).slice(0, 250);
   if (!ten) throw new Error('Chưa nhập tên tài liệu.');
-  const nd = String(d.NoiDung || '').replace(/\u0000/g, '').trim();
+  let nd = String(d.NoiDung || '').replace(/\u0000/g, '').trim();
   if (nd.length > TL_TOI_DA) throw new Error('Tài liệu quá dài (tối đa ' + TL_TOI_DA.toLocaleString() + ' ký tự). Tách thành nhiều phần.');
+  let tep = null;
+  if (d.Tep && d.Tep.b64) {
+    const tenTep = sach_(d.Tep.ten).replace(/[\\/:*?"<>|]/g, '_').slice(0, 150) || 'tai-lieu';
+    const mime = /^[\w.+-]+\/[\w.+-]+$/.test(String(d.Tep.mime || '')) ? String(d.Tep.mime) : 'application/octet-stream';
+    const bytes = Utilities.base64Decode(String(d.Tep.b64));
+    if (bytes.length > TEP_TOI_DA) throw new Error('File gốc quá lớn (tối đa 15 MB).');
+    tep = { blob: Utilities.newBlob(bytes, mime, tenTep), ten: tenTep, mime: mime };
+  }
   return voiKhoa_(() => {
     const sh = bangTL_(), ds = docTL_();
     let o = d.MaTL ? ds.find(x => x.MaTL === String(d.MaTL)) : null;
     if (d.MaTL && !o) throw new Error('Không tìm thấy tài liệu cần sửa.');
-    if (!o && nd.length < 20) throw new Error('Chưa có nội dung tài liệu (chọn file hoặc dán chữ vào).');
+    if (!o && nd.length < 20 && !tep) throw new Error('Chưa có nội dung tài liệu (chọn file hoặc dán chữ vào).');
     const moi = !o;
     o = o || { MaTL: 'TL' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + ngauNhien_(2, '0123456789') };
     o.Ten = ten; o.Loai = TL_LOAI.indexOf(d.Loai) >= 0 ? d.Loai : 'Khác';
     o.SoHieu = sach_(d.SoHieu).slice(0, 80); o.NgayBH = sach_(d.NgayBH).slice(0, 20); o.TomTat = sach_(d.TomTat).slice(0, 300);
     o.Nguon = /^https?:\/\/[^\s]+$/i.test(String(d.Nguon || '').trim()) ? String(d.Nguon).trim().slice(0, 500) : (o.Nguon || '');
     o.NguoiTai = p.email; o.NgayTai = bay_();
+    if (tep) {
+      const f = thuMucTL_().createFile(tep.blob);
+      boTep_(o.TepID); o.TepID = f.getId(); o.TenTep = tep.ten; o.KieuTep = tep.mime;
+    } else if (d.BoTep && o.TepID) { boTep_(o.TepID); o.TepID = ''; o.TenTep = ''; o.KieuTep = ''; }
+    if (!nd && moi) nd = o.Loai + ': ' + ten + (o.SoHieu ? ' (' + o.SoHieu + ')' : '') + (o.TomTat ? '. ' + o.TomTat : '') + '. File gốc: ' + o.TenTep;
     if (nd) {
       const doan = chiaDoan_(nd);
       const shD = bangTLD_(), n = shD.getLastRow() - 1;
@@ -2278,6 +2302,7 @@ function xoaTaiLieu(token, ma) {
   return voiKhoa_(() => {
     const sh = bangTL_(), ds = docTL_(), i = ds.findIndex(x => x.MaTL === ma);
     if (i < 0) throw new Error('Không tìm thấy tài liệu.');
+    boTep_(ds[i].TepID);
     sh.deleteRow(i + 2);
     const shD = bangTLD_(), n = shD.getLastRow() - 1;
     if (n > 0) {
@@ -2287,6 +2312,17 @@ function xoaTaiLieu(token, ma) {
     }
     return dsTaiLieu(token);
   });
+}
+
+/** Tải file gốc (văn bản mẫu, biểu mẫu) – mọi tài khoản đã đăng nhập. */
+function taiTepTL(token, ma) {
+  phien_(token);
+  const tl = docTL_().find(x => x.MaTL === String(ma || ''));
+  if (!tl || !tl.TepID) throw new Error('Tài liệu này không có file gốc để tải.');
+  let f;
+  try { f = DriveApp.getFileById(tl.TepID); } catch (e) { throw new Error('Không tìm thấy file gốc, quản trị cần nạp lại.'); }
+  if (f.getSize() > TEP_TOI_DA) throw new Error('File gốc quá lớn để tải.');
+  return { ten: tl.TenTep || f.getName(), mime: tl.KieuTep || f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
 }
 
 /** Lời chào và câu hỏi gợi ý (quản trị tự sửa trong app). */
@@ -2374,7 +2410,8 @@ function hoiTroLy(token, cauHoi) {
     const prompt = 'Bạn là trợ lý giúp các trưởng thôn, tổ trưởng tổ dân phố ở ' + noiDV_() + ' tra cứu kế hoạch, văn bản. ' +
       'CHỈ được trả lời dựa trên TÀI LIỆU bên dưới, không dùng hiểu biết bên ngoài, không bịa số liệu, ngày tháng, mức tiền. ' +
       'Nếu tài liệu không có thông tin để trả lời thì đặt coThongTin=false và nói rõ là tài liệu đã tải lên chưa có nội dung này. ' +
-      'Trả lời bằng tiếng Việt dễ hiểu cho người lớn tuổi, ngắn gọn, đi thẳng vào ý, dùng gạch đầu dòng khi có nhiều ý; nêu rõ Điều, khoản, mục nếu có.\n\n' +
+      'Trả lời bằng tiếng Việt dễ hiểu cho người lớn tuổi, ngắn gọn, đi thẳng vào ý, dùng gạch đầu dòng khi có nhiều ý; nêu rõ Điều, khoản, mục nếu có. ' +
+      'Nếu người hỏi cần mẫu văn bản, biểu mẫu thì nêu tên mẫu phù hợp trong tài liệu và đưa mẫu đó vào nguon để họ tải về.\n\n' +
       'TÀI LIỆU (mỗi đoạn mở đầu bằng [[mã | tên]]):\n' + ngu + '\n\nCÂU HỎI: ' + cauHoi + '\n\n' +
       'Trả JSON: {"coThongTin":true,"traLoi":"...","nguon":[{"maTL":"mã tài liệu đã dùng","ten":"tên tài liệu","trich":"câu trích nguyên văn ngắn (dưới 200 ký tự) làm căn cứ"}]}';
     kq = goiGemini_([{ text: prompt }], true) || {};
