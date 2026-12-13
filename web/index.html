@@ -201,6 +201,7 @@ details.muc.cs{border-color:#d0bfff} details.muc.cs summary{color:#5f3dc4}
     <button id="nutCapMa" class="an" onclick="moCapMa()" title="Cấp mã xem CCCD">🔑</button>
     <button id="nutCauHinh" class="an" onclick="moCauHinhDV()" title="Cấu hình đơn vị">⚙️</button>
     <button id="nutTB" onclick="moDsTB()" title="Thông báo" style="position:relative">🔔<span id="demTB" class="an" style="position:absolute;top:-4px;right:-4px;background:#ffe066;color:#c92a2a;border-radius:10px;font-size:11px;padding:1px 5px;font-weight:800"></span></button>
+    <button id="nutGY" onclick="moGopY()" title="Góp ý hoàn thiện phần mềm">💬</button>
     <div class="phai"><button onclick="taiLai()">⟳</button><button onclick="dangXuat()">Thoát</button></div>
   </header>
   <nav>
@@ -217,7 +218,7 @@ details.muc.cs{border-color:#d0bfff} details.muc.cs summary{color:#5f3dc4}
     <button data-tab="xa" id="nutTabXa" class="an" onclick="moTab('xa')">🏛 Tổng hợp xã</button>
   </nav>
   <main>
-    <div id="daySK"></div><div id="dayTB"></div>
+    <div id="daySK"></div><div id="dayTB"></div><div id="daySL"></div>
     <div id="tab-ho">
       <div class="tim-hop">
         <div class="tim-o"><span class="tim-kinh">🔍</span>
@@ -405,7 +406,7 @@ function taiLai(){hinhMo();
   cho(true);
   return goi('layDuLieu',TOKEN).then(d=>{DL=d;cho(false);veTatCa()}).catch(e=>{cho(false);bao(e.message)});
 }
-function veTatCa(){veHo();veLoc();veNK();veLD();veBD();veTK();veThongBao();veKK();veSK();veDK()}
+function veTatCa(){veHo();veLoc();veNK();veLD();veBD();veTK();veThongBao();veKK();veSK();veDK();try{veSaoLuu()}catch(e){}}
 function moTab(t){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('chon',b.dataset.tab===t));
   ['ho','nk','ld','bd','tk','map','vb','gd','xd','xa','tn'].forEach(x=>$('tab-'+x).classList.toggle('an',x!==t));if(t==='xd')veTabXD();if(t==='xa')veTabXa();if(t==='tn')veTabTN();if(t==='map')veBanDo();if(t==='vb'&&!$('vbSoan'))veTabVB();if(t==='gd')veTabGD();
@@ -2742,6 +2743,90 @@ function xuatHoNo(){const ks=tnKT().filter(k=>laNV(k)),hoMap={};DL.ho.forEach(h=
   const rows=ma.map((x,i)=>{const h=hoMap[x]||{};const c=ks.map(k=>m[x][k.MaKT]||'');return [i+1,h.ChuHo||'',h.ToXom||'',h.DienThoai||''].concat(c).concat([c.reduce((s,v)=>s+(+v||0),0)])});
   napThuVienExcel().then(()=>{const ws=XLSX.utils.aoa_to_sheet([['DANH SÁCH HỘ CHƯA NỘP ĐỦ NĂM '+TN.nam+' – THÔN '+PHIEN.thon.ten.toUpperCase()],['Tính đến ngày '+homNayVN()],[],dau].concat(rows));
     ws['!cols']=dau.map((d,i)=>({wch:i===0?5:i===1?24:13}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ho chua nop');XLSX.writeFile(wb,'Ho chua nop du '+TN.nam+' - Thon '+boDau(PHIEN.thon.ten)+'.xlsx')})}
+
+/* ---------- Ô NHẬP NGÀY THÔNG MINH: gõ 22031982 → 22/03/1982 ---------- */
+const ONGAY_DS=new Set(['bNgay','cNgay','cnNgayTiem','ctNgay','ntNgay','skNgayMat','thuNgay','xdNgay','kHan']);
+function laONgay(el){if(!el||el.tagName!=='INPUT'||el.type==='hidden'||el.readOnly)return '';const id=el.id||'';
+  if(/NgaySinh$|^b1NS$/.test(id))return 'sinh';return ONGAY_DS.has(id)?'ngay':''}
+function dinhDangNgay(raw,them){const p=['','',''];let i=0;
+  for(const ch of String(raw)){if(/\d/.test(ch)){if(i<2&&p[i].length===2)i++;if(i===2&&p[2].length===4)continue;p[i]+=ch}
+    else if(/[\/\.\-\s,]/.test(ch)&&i<2&&p[i].length){if(p[i].length===1)p[i]='0'+p[i];i++}}
+  let s=p[0];if(i>=1)s+='/'+p[1];if(i>=2)s+='/'+p[2];
+  if(them&&i<2&&p[i].length===2)s+='/';return s}
+function kiemNgayNhap(v,loai){v=String(v||'').trim();if(!v)return {v:''};
+  const so=v.replace(/\D/g,'');
+  if(loai==='sinh'&&/^\d{4}$/.test(so)&&/^\d{2}\/\d{2}\/?$/.test(v)){const y=+so;return y>=1900&&y<=new Date().getFullYear()?{v:String(y)}:{loi:'Năm sinh không hợp lệ'}}
+  if(loai==='sinh'&&/^\d{4}$/.test(v)){const y=+v;return y>=1900&&y<=new Date().getFullYear()?{v}:{loi:'Năm sinh không hợp lệ'}}
+  const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
+  if(!m)return {loi:'Chưa đủ ngày/tháng/năm'};
+  let y=+m[3];if(m[3].length===2)y+=(loai==='sinh'?(y>+String(new Date().getFullYear()).slice(-2)?1900:2000):2000);
+  const r=('0'+m[1]).slice(-2)+'/'+('0'+m[2]).slice(-2)+'/'+y;
+  const d=new Date(y,+m[2]-1,+m[1]);
+  if(+m[2]<1||+m[2]>12)return {loi:'Tháng phải từ 01 đến 12'};
+  if(d.getDate()!==+m[1]||d.getMonth()!==+m[2]-1)return {loi:'Tháng '+m[2]+' không có ngày '+m[1]};
+  if(y<1900||y>2100)return {loi:'Năm không hợp lệ'};
+  if(loai==='sinh'&&d>new Date())return {loi:'Ngày sinh lớn hơn ngày hôm nay'};
+  return {v:r}}
+function hdNgay(el,loai,loi){let b=document.getElementById('hdNgayO');
+  if(!b){b=document.createElement('div');b.id='hdNgayO';b.style.cssText='position:absolute;z-index:9999;max-width:340px;background:#fff;border:1px solid #c7d7cf;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:8px 12px;font-size:14px;line-height:1.45;color:#1d3a2c;pointer-events:none';document.body.appendChild(b)}
+  b.innerHTML=(loi?`<div style="color:#c92a2a;font-weight:700">⚠️ ${esc(loi)} – vui lòng nhập lại</div>`:'')+`<b>📅 Cách nhập ${loai==='sinh'?'ngày sinh':'ngày'}:</b><br>• Gõ liền 8 số: <b>22031982</b> → 22/03/1982<br>• Ngày, tháng 1 chữ số: thêm 0 (<b>05031965</b>) hoặc gõ <b>5/3/1965</b>${loai==='sinh'?'<br>• Chỉ biết năm sinh: gõ <b>1965</b>':''}`;
+  const r=el.getBoundingClientRect();b.style.left=Math.max(6,Math.min(r.left+scrollX,scrollX+innerWidth-350))+'px';b.style.top=(r.bottom+scrollY+4)+'px';b.style.display='block'}
+function anHdNgay(){const b=document.getElementById('hdNgayO');if(b)b.style.display='none'}
+document.addEventListener('focusin',e=>{const el=e.target,l=laONgay(el);if(!l)return;el.setAttribute('inputmode','numeric');el.setAttribute('autocomplete','off');if(!el.placeholder||/\d/.test(el.placeholder))el.placeholder=l==='sinh'?'VD: 22031982':'VD: 13122026';hdNgay(el,l,el.dataset.loiNgay||'')},true);
+document.addEventListener('input',e=>{const el=e.target,l=laONgay(el);if(!l||!e.isTrusted)return;
+  const them=!e.inputType||/^insert/.test(e.inputType);const v=dinhDangNgay(el.value,them);
+  if(v!==el.value){el.value=v;try{el.setSelectionRange(v.length,v.length)}catch(x){}}
+  if(el.dataset.loiNgay){const k=kiemNgayNhap(v,l);if(k.v!=null&&!k.loi){delete el.dataset.loiNgay;el.style.borderColor='';el.style.background='';hdNgay(el,l,'')}}},true);
+document.addEventListener('focusout',e=>{const el=e.target,l=laONgay(el);if(!l)return;anHdNgay();
+  const k=kiemNgayNhap(el.value,l);
+  if(k.loi){el.dataset.loiNgay=k.loi;el.style.borderColor='#c92a2a';el.style.background='#fff5f5';el.setCustomValidity&&el.setCustomValidity(k.loi);
+    if(!el._daBao){el._daBao=1;setTimeout(()=>{if(document.body.contains(el)&&document.activeElement&&document.activeElement.tagName!=='BUTTON'){el.focus();el.select&&el.select()}el._daBao=0},0)}
+    typeof bao==='function'&&bao('⚠️ '+k.loi+' – vui lòng nhập lại')}
+  else{if(k.v!==el.value){el.value=k.v;el.dispatchEvent(new Event('input',{bubbles:true}))}delete el.dataset.loiNgay;el.style.borderColor='';el.style.background='';el.setCustomValidity&&el.setCustomValidity('')}},true);
+
+/* ---------- SAO LƯU DỮ LIỆU THÔN (nhắc 1 tháng 1 lần) ---------- */
+function slKhoa(){return 'saoluu_'+(PHIEN&&PHIEN.thon?PHIEN.thon.ma:'')}
+function veSaoLuu(){const b=$('daySL');if(!b)return;b.innerHTML='';
+  if(!PHIEN||PHIEN.vaiTro==='Cán bộ xã'||!DL||!(DL.ho||[]).length)return;
+  let lan=0,hoan=0;try{lan=+localStorage.getItem(slKhoa())||0;hoan=+localStorage.getItem(slKhoa()+'_hoan')||0}catch(e){}
+  const ngay=lan?Math.floor((Date.now()-lan)/864e5):null,on=(DL.ho||[]).length>=10&&(DL.nk||[]).length>=20;
+  if(!on||Date.now()<hoan||(ngay!=null&&ngay<30))return;
+  b.innerHTML=`<div class="tb-dai" style="border-left-color:#1971c2;background:#e7f5ff;cursor:default"><b>💾 ${ngay==null?'Dữ liệu thôn đã khá đầy đủ – nên sao lưu một bản về máy':'Đã '+ngay+' ngày chưa sao lưu dữ liệu thôn'}</b>
+  <div class="t2">Nên sao lưu <b>1 tháng 1 lần</b> (file Excel cất trong máy/USB) để phòng khi mất mạng, nhầm xóa. Hệ thống vẫn tự sao lưu hằng đêm trên Google Drive.</div>
+  <div style="margin-top:6px"><button class="nut" style="padding:6px 14px;min-height:38px" onclick="saoLuuThon()">💾 Sao lưu ngay</button> <button class="nut vien" style="padding:6px 14px;min-height:38px" onclick="hoanSaoLuu()">Để sau</button></div></div>`}
+function hoanSaoLuu(){try{localStorage.setItem(slKhoa()+'_hoan',String(Date.now()+3*864e5))}catch(e){}veSaoLuu();bao('Sẽ nhắc lại sau 3 ngày')}
+function saoLuuThon(){napThuVienExcel().then(()=>{const wb=XLSX.utils.book_new();
+  const them=(ten,ds)=>{ds=(ds||[]).filter(x=>x&&typeof x==='object');if(!ds.length)return;const k=[...new Set(ds.flatMap(o=>Object.keys(o)))].filter(x=>!/^_/.test(x));
+    const ws=XLSX.utils.aoa_to_sheet([k].concat(ds.map(o=>k.map(c=>o[c]==null?'':typeof o[c]==='object'?JSON.stringify(o[c]):o[c]))));ws['!cols']=k.map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,ten.slice(0,31))};
+  them('Ho gia dinh',DL.ho);them('Nhan khau',DL.nk);them('Bien dong',DL.bienDong);them('Su kien',DL.suKien);them('Cau lao dong',DL.cauLD);them('Chan nuoi',DL.chanNuoi);them('Gia dinh van hoa',DL.gdvh);
+  if(typeof TN!=='undefined'&&TN.du){them('Khoan thu',TN.du.kt);them('Bo thu',TN.du.bt);them('Phieu thu',TN.du.pt);them('Nop tren',TN.du.nt)}
+  const ws=XLSX.utils.aoa_to_sheet([['SAO LƯU DỮ LIỆU THÔN '+PHIEN.thon.ten.toUpperCase()],['Thời điểm',homNayVN()+' '+new Date().toTimeString().slice(0,5)],['Người sao lưu',PHIEN.email||''],['Số hộ',(DL.ho||[]).length],['Số nhân khẩu',(DL.nk||[]).length],['Ghi chú','Số CCCD trong file đã được che để bảo mật. Cất file ở nơi an toàn, không gửi lên mạng xã hội.']]);
+  ws['!cols']=[{wch:18},{wch:60}];XLSX.utils.book_append_sheet(wb,ws,'Thong tin');wb.SheetNames.unshift(wb.SheetNames.pop());
+  const d=new Date(),ng=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  XLSX.writeFile(wb,'Sao luu Thon '+boDau(PHIEN.thon.ten)+' '+ng+'.xlsx');
+  try{localStorage.setItem(slKhoa(),String(Date.now()));localStorage.removeItem(slKhoa()+'_hoan')}catch(e){}
+  veSaoLuu();bao('✔ Đã sao lưu – file Excel nằm trong thư mục Tải về của máy')}).catch(e=>bao(e.message))}
+
+/* ---------- GÓP Ý HOÀN THIỆN PHẦN MỀM ---------- */
+const GY_LOAI=['Báo lỗi','Đề xuất tính năng mới','Giao diện, dễ dùng','Khác'],GY_TT=['Mới','Đang xử lý','Đã hoàn thành','Chưa thực hiện'];
+let GY=null;
+function tabHienTai(){const b=document.querySelector('nav button.chon');return b?b.textContent.trim():''}
+function moGopY(){const mh=tabHienTai();
+  hop(`<h2>💬 Góp ý hoàn thiện phần mềm</h2><div class="t2">Bác thấy chỗ nào khó dùng, bị lỗi hay muốn thêm chức năng gì, cứ ghi lại. Góp ý được gửi thẳng tới người làm phần mềm và sẽ được trả lời tại đây.</div>
+  <div class="o2"><div><label>Loại góp ý</label><select id="gyLoai">${opts(GY_LOAI,'Đề xuất tính năng mới')}</select></div><div><label>Ở mục</label><input id="gyMH" value="${esc(mh)}"></div></div>
+  <label>Nội dung *</label><textarea id="gyND" rows="5" placeholder="VD: Mục Thu nộp nên có thêm nút in phiếu thu cho cả tổ…"></textarea>
+  <div class="t2" style="font-size:13px">Không ghi số CCCD, mã PIN hay thông tin riêng của người dân vào góp ý.</div>
+  <div class="thanh" style="margin-top:10px"><span style="flex:1"></span><button class="nut vien" onclick="dongHop()">Đóng</button><button class="nut" onclick="guiGY()">📨 Gửi góp ý</button></div>
+  <h3 style="margin:16px 0 6px">${PHIEN.vaiTro==='Cấp xã'?'Tất cả góp ý':'Góp ý của bạn'}</h3><div id="gyDS"><div class="t2">Đang tải…</div></div>`);
+  goi('dsGopY',TOKEN).then(d=>{GY=d;veGY()}).catch(e=>{if($('gyDS'))$('gyDS').innerHTML='<div class="t2">'+esc(e.message)+'</div>'})}
+function veGY(){const el=$('gyDS');if(!el)return;const qt=PHIEN.vaiTro==='Cấp xã',mau={'Mới':'#1971c2','Đang xử lý':'#e8590c','Đã hoàn thành':'#2f9e44','Chưa thực hiện':'#868e96'};
+  el.innerHTML=(GY||[]).map(x=>`<div class="the" style="cursor:default;margin-top:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(x.Loai)}</b><span class="chip" style="padding:2px 10px;font-size:12px;color:#fff;background:${mau[x.TrangThai]||'#868e96'}">${esc(x.TrangThai)}</span><span class="t2" style="font-size:13px">${esc(x.ThoiGian)}${qt?' · '+esc(x.Thon||x.VaiTro)+' · '+esc(x.Email):''}${x.ManHinh?' · '+esc(x.ManHinh):''}</span></div>
+    <div style="white-space:pre-wrap;margin:4px 0">${esc(x.NoiDung)}</div>${x.TraLoi?`<div style="background:#ebfbee;border-radius:8px;padding:6px 10px;font-size:14px">↪ <b>Trả lời:</b> ${esc(x.TraLoi)} <small class="t2">${esc(x.NgayTraLoi)}</small></div>`:''}
+    ${qt?`<div class="o2" style="margin-top:6px"><div><select id="gyTT_${esc(x.MaGY)}">${opts(GY_TT,x.TrangThai)}</select></div><div style="display:flex;gap:6px"><input id="gyTL_${esc(x.MaGY)}" value="${esc(x.TraLoi)}" placeholder="Trả lời…"><button class="nut" style="padding:4px 12px" onclick="traLoiGY('${esc(x.MaGY)}')">Lưu</button></div></div>`:''}</div>`).join('')||'<div class="t2">Chưa có góp ý nào.</div>'}
+function guiGY(){const nd=$('gyND').value.trim();if(nd.length<5)return bao('Bác ghi rõ nội dung góp ý giúp');
+  if(/\b\d{12}\b/.test(nd)&&!confirm('Nội dung có dãy 12 số (giống số CCCD). Vẫn gửi?'))return;
+  cho(true);goi('guiGopY',TOKEN,{Loai:$('gyLoai').value,ManHinh:$('gyMH').value,NoiDung:nd}).then(d=>{cho(false);GY=d.gy;$('gyND').value='';veGY();bao('✔ Đã gửi góp ý – cảm ơn bác!')}).catch(e=>{cho(false);bao(e.message)})}
+function traLoiGY(ma){cho(true);goi('traLoiGopY',TOKEN,ma,$('gyTT_'+ma).value,$('gyTL_'+ma).value).then(d=>{cho(false);GY=d.gy;veGY();bao('Đã lưu')}).catch(e=>{cho(false);bao(e.message)})}
 
 /* ---------- NHẬP NHANH BẰNG AI ---------- */
 function moNhapAI(){

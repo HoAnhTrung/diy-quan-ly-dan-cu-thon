@@ -308,7 +308,7 @@ function doGet(e) {
 /* API cho giao diện trên pages.dev: POST {fn, args} → {ok, data | err} */
 const API_HAM = { thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
   luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1, timCCCD: 1,
-  nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1 };
+  nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1, guiGopY: 1, dsGopY: 1, traLoiGopY: 1 };
 
 // Các chức năng làm thay đổi dữ liệu – cán bộ xã (chỉ xem) không được gọi
 const HAM_GHI = { luuDonVi: 1, luuRanhGioi: 1, luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1,
@@ -1611,6 +1611,61 @@ function aiSoanVB(token, loai, noiDung) {
   const kq = goiAI_(prompt);
   if (!kq || !Array.isArray(kq.doan)) throw new Error('AI trả về không đúng dạng, thử lại.');
   return { doan: kq.doan.map(x => String(x).slice(0, 3000)).slice(0, 80) };
+}
+
+/* ===================== GÓP Ý HOÀN THIỆN PHẦN MỀM ===================== */
+const COT_GY = ['MaGY', 'MaThon', 'Thon', 'Email', 'VaiTro', 'Loai', 'NoiDung', 'ManHinh', 'ThoiGian', 'TrangThai', 'TraLoi', 'NgayTraLoi'];
+const GY_LOAI = ['Báo lỗi', 'Đề xuất tính năng mới', 'Giao diện, dễ dùng', 'Khác'], GY_TT = ['Mới', 'Đang xử lý', 'Đã hoàn thành', 'Chưa thực hiện'];
+function bangGY_() {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('CFG_ID'));
+  let sh = ss.getSheetByName('GOP_Y');
+  if (!sh) {
+    sh = ss.insertSheet('GOP_Y');
+    sh.getRange(1, 1, sh.getMaxRows(), COT_GY.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, COT_GY.length).setValues([['Mã', 'Mã thôn', 'Thôn', 'Người góp ý', 'Vai trò', 'Loại', 'Nội dung', 'Màn hình', 'Thời gian', 'Trạng thái', 'Trả lời', 'Ngày trả lời']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function docGY_() {
+  const sh = bangGY_(), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, COT_GY.length).getDisplayValues().map(r => { const o = {}; COT_GY.forEach((k, j) => o[k] = r[j]); return o; });
+}
+function guiGopY(token, d) {
+  const p = phien_(token); d = d || {};
+  const nd = sach_(d.NoiDung).slice(0, 2000);
+  if (nd.length < 5) throw new Error('Nội dung góp ý quá ngắn.');
+  const c = CacheService.getScriptCache(), kd = 'GY_' + p.email, dem = Number(c.get(kd) || 0);
+  if (dem >= 15) throw new Error('Hôm nay bạn đã gửi nhiều góp ý, vui lòng gửi tiếp vào ngày mai.');
+  c.put(kd, String(dem + 1), 21600);
+  const o = { MaGY: 'GY' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + ngauNhien_(2, '0123456789'), MaThon: p.ma || '', Thon: p.ten || '', Email: p.email, VaiTro: p.vaiTro,
+    Loai: GY_LOAI.indexOf(d.Loai) >= 0 ? d.Loai : 'Khác', NoiDung: nd, ManHinh: sach_(d.ManHinh).slice(0, 60), ThoiGian: bay_(), TrangThai: 'Mới', TraLoi: '', NgayTraLoi: '' };
+  voiKhoa_(() => bangGY_().appendRow(COT_GY.map(k => o[k])));
+  try {
+    MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: dv_().tenApp, subject: '💬 Góp ý phần mềm – ' + (o.Thon ? 'thôn ' + o.Thon : o.VaiTro) + ': ' + o.Loai,
+      htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px"><b>' + eh_(o.Loai) + '</b> từ ' + eh_(o.Email) + ' (' + eh_(o.VaiTro) + (o.Thon ? ', thôn ' + eh_(o.Thon) : '') + ')<br>Màn hình: ' + eh_(o.ManHinh || '—') + '<br><br>' + eh_(o.NoiDung).replace(/\n/g, '<br>') + '<br><br><small>' + o.ThoiGian + ' · Trả lời trong ứng dụng: nút 💬 Góp ý</small></div>' });
+  } catch (e) {}
+  return { gy: dsGopY(token) };
+}
+function dsGopY(token) {
+  const p = phien_(token), all = docGY_().reverse();
+  return p.vaiTro === 'Cấp xã' ? all : all.filter(x => x.Email === p.email);
+}
+function traLoiGopY(token, ma, tt, traLoi) {
+  const p = phien_(token);
+  if (p.vaiTro !== 'Cấp xã') throw new Error('Chỉ quản trị cấp xã trả lời góp ý.');
+  if (GY_TT.indexOf(tt) < 0) throw new Error('Trạng thái không hợp lệ.');
+  return voiKhoa_(() => {
+    const sh = bangGY_(), n = sh.getLastRow() - 1; if (n < 1) throw new Error('Không có góp ý.');
+    const ds = sh.getRange(2, 1, n, 1).getDisplayValues(), i = ds.findIndex(r => r[0] === ma);
+    if (i < 0) throw new Error('Không tìm thấy góp ý.');
+    const r = i + 2, c = k => COT_GY.indexOf(k) + 1;
+    sh.getRange(r, c('TrangThai')).setValue(tt);
+    sh.getRange(r, c('TraLoi')).setValue(sach_(traLoi).slice(0, 1000));
+    sh.getRange(r, c('NgayTraLoi')).setValue(bay_());
+    return { gy: dsGopY(token) };
+  });
 }
 
 /* ===================== THU NỘP CÁC KHOẢN ĐÓNG GÓP ===================== */
