@@ -28,7 +28,7 @@ function tenDV_() { const d = dv_(); return d.ten ? d.loai + ' ' + d.ten : 'đơ
 function lienHe_() { const d = dv_(); return d.hotline ? ' Liên hệ hỗ trợ: ' + d.hotline + '.' : ' Liên hệ quản trị hệ thống.'; }
 
 const COT = {
-  HO_GIA_DINH: ['MaHo', 'ChuHo', 'ToXom', 'DiaChi', 'DienThoai', 'DienHo', 'GhiChu', 'NgayTao', 'NgayCapNhat', 'ToaDo'],
+  HO_GIA_DINH: ['MaHo', 'ChuHo', 'ToXom', 'DiaChi', 'DienThoai', 'DienHo', 'GhiChu', 'NgayTao', 'NgayCapNhat', 'ToaDo', 'NhomHo'],
   NHAN_KHAU: ['MaNK', 'MaHo', 'HoTen', 'NgaySinh', 'GioiTinh', 'QuanHe', 'DanToc', 'TonGiao', 'NgheNghiep',
               'DienThoai', 'DangVien', 'HoiDoanThe', 'TinhTrang', 'GhiChu', 'NgayCapNhat', 'CCCD',
               'DoiTuongCS', 'HuongTroCap',
@@ -38,7 +38,11 @@ const COT = {
   BIEN_DONG: ['MaBD', 'Ngay', 'Loai', 'MaNK', 'HoTen', 'MaHo', 'NoiDung', 'ThoiGianNhap'],
   CAU_LAO_DONG: ['MaCau', 'DonVi', 'NganhNghe', 'SoLuong', 'YeuCau', 'MucLuong', 'NoiLam', 'LienHe', 'Ngay', 'TinhTrang'],
   NHAT_KY: ['ThoiGian', 'NguoiDung', 'HanhDong', 'ChiTiet'],
-  CHAN_NUOI: ['MaCN', 'MaHo', 'VatNuoi', 'SoLuong', 'QuyMo', 'TiemPhong', 'NgayTiem', 'ChuongTrai', 'GhiChu', 'NgayCapNhat'],
+  CHAN_NUOI: ['MaCN', 'MaHo', 'VatNuoi', 'SoLuong', 'QuyMo', 'TiemPhong', 'NgayTiem', 'ChuongTrai', 'GhiChu', 'NgayCapNhat', 'DVN', 'MucDich', 'NgayBatDau', 'DuKienXuat', 'SoXuat', 'SanLuongXuat'],
+  QUA_TANG: ['MaQT', 'Nam', 'Dot', 'MaHo', 'ChuHo', 'ToXom', 'Nhom', 'HinhThuc', 'GiaTri', 'DonViTang', 'DaTrao', 'NgayTrao', 'NguoiNhan', 'GhiChu', 'NgayCapNhat'],
+  DAT_5: ['MaHD', 'MaHo', 'ChuHo', 'SoHD', 'ViTri', 'DienTich', 'DonGia', 'SoTienNam', 'GiaTriHD', 'TuNgay', 'DenNgay', 'CachNop', 'TrangThai', 'GhiChu', 'NgayCapNhat'],
+  NOP_DAT: ['MaND', 'MaHD', 'MaHo', 'Nam', 'SoTien', 'NgayNop', 'NguoiNop', 'NguoiThu', 'GhiChu', 'NgayTao'],
+  HO_TRO: ['MaHT', 'MaHo', 'NguoiHuong', 'TenDuAn', 'NoiDung', 'CoQuan', 'GiaTri', 'TuNgay', 'DenNgay', 'GhiChu', 'NgayCapNhat'],
   GDVH: ['MaGD', 'Nam', 'MaHo', 'ChuHo', 'ToXom', 'TuCham', 'DiemHop', 'KhongXet', 'LyDo', 'KetQua', 'Dat3Nam', 'DeNghiGK', 'BieuQuyet', 'GhiChu', 'NgayCapNhat'],
   KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong', 'GiamCho', 'TyLeGiam'],
   BO_THU: ['MaBT', 'MaKT', 'MaHo', 'ChuHo', 'ToXom', 'SoNguoi', 'SoMien', 'DieuChinh', 'PhaiThu', 'ChiTiet', 'GhiChu', 'Tay', 'NgayLap'],
@@ -52,7 +56,7 @@ const COT = {
   CHO_DUYET: ['MaCD', 'NgayGui', 'ChuHo', 'ToXom', 'DiaChi', 'DienThoai', 'SoTV', 'DuLieu', 'TrangThai', 'LyDo', 'NguoiDuyet', 'NgayDuyet', 'Loai', 'MaHo', 'NguyenVong']
 };
 const TIEU_DE = {
-  HO_GIA_DINH: ['Mã hộ', 'Chủ hộ', 'Tổ/Xóm', 'Địa chỉ', 'Điện thoại', 'Diện hộ', 'Ghi chú', 'Ngày tạo', 'Cập nhật', 'Tọa độ (vĩ độ, kinh độ)'],
+  HO_GIA_DINH: ['Mã hộ', 'Chủ hộ', 'Tổ/Xóm', 'Địa chỉ', 'Điện thoại', 'Diện hộ', 'Ghi chú', 'Ngày tạo', 'Cập nhật', 'Tọa độ (vĩ độ, kinh độ)', 'Nhóm hộ (thăm, tặng quà)'],
   NHAN_KHAU: ['Mã NK', 'Mã hộ', 'Họ và tên', 'Ngày sinh', 'Giới tính', 'Quan hệ với chủ hộ', 'Dân tộc', 'Tôn giáo',
               'Nghề nghiệp', 'Điện thoại', 'Đảng viên', 'Hội đoàn thể', 'Tình trạng', 'Ghi chú', 'Cập nhật', 'Số CCCD',
               'Đối tượng chính sách', 'Hưởng trợ cấp',
@@ -64,7 +68,11 @@ const TIEU_DE = {
   CAU_LAO_DONG: ['Mã', 'Đơn vị / hộ cần tuyển', 'Ngành nghề', 'Số lượng', 'Yêu cầu', 'Mức lương', 'Nơi làm việc',
                  'Liên hệ', 'Ngày ghi', 'Tình trạng'],
   NHAT_KY: ['Thời gian', 'Người dùng', 'Hành động', 'Chi tiết'],
-  CHAN_NUOI: ['Mã', 'Mã hộ', 'Vật nuôi', 'Số lượng', 'Quy mô', 'Đã tiêm phòng', 'Ngày tiêm gần nhất', 'Chuồng trại', 'Ghi chú', 'Cập nhật'],
+  CHAN_NUOI: ['Mã', 'Mã hộ', 'Vật nuôi', 'Số lượng', 'Quy mô (của hộ)', 'Đã tiêm phòng', 'Ngày tiêm gần nhất', 'Chuồng trại', 'Ghi chú', 'Cập nhật', 'Đơn vị vật nuôi (ĐVN)', 'Mục đích nuôi', 'Bắt đầu nuôi', 'Dự kiến xuất', 'Số con xuất trong kỳ', 'Sản lượng xuất (kg)'],
+  QUA_TANG: ['Mã', 'Năm', 'Đợt', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Nhóm hộ', 'Hình thức', 'Giá trị (đ)', 'Đơn vị tặng', 'Đã trao', 'Ngày trao', 'Người nhận', 'Ghi chú', 'Cập nhật'],
+  DAT_5: ['Mã HĐ', 'Mã hộ', 'Chủ hộ', 'Số hợp đồng', 'Vị trí, xứ đồng', 'Diện tích (m²)', 'Đơn giá (đ/m²/năm)', 'Tiền mỗi năm (đ)', 'Giá trị hợp đồng (đ)', 'Từ ngày', 'Đến ngày', 'Cách nộp', 'Trạng thái', 'Ghi chú', 'Cập nhật'],
+  NOP_DAT: ['Mã', 'Mã HĐ', 'Mã hộ', 'Năm', 'Số tiền (đ)', 'Ngày nộp', 'Người nộp', 'Người thu', 'Ghi chú', 'Ngày ghi'],
+  HO_TRO: ['Mã', 'Mã hộ', 'Người hưởng', 'Tên dự án, chương trình', 'Nội dung hỗ trợ', 'Cơ quan, nguồn', 'Giá trị (đ)', 'Từ ngày', 'Đến ngày', 'Ghi chú', 'Cập nhật'],
   GDVH: ['Mã', 'Năm', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Hộ tự chấm', 'Họp thôn chấm', 'Không xét', 'Lý do', 'Kết quả', 'Đạt 3 năm liền', 'Đề nghị giấy khen', 'Biểu quyết (%)', 'Ghi chú', 'Cập nhật'],
   KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể', 'Giảm cho', 'Giảm (%)'],
   BO_THU: ['Mã', 'Mã khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số người tính', 'Số người miễn', 'Điều chỉnh (đ)', 'Phải thu (đ)', 'Chi tiết', 'Ghi chú', 'Sửa tay', 'Ngày lập'],
@@ -112,8 +120,16 @@ const DANH_MUC = {
   CauTinhTrang: ['Đang tuyển', 'Đã tuyển đủ'],
   Zalo: ['Chưa kiểm tra', 'Có Zalo', 'Không có Zalo', 'Đã vào nhóm'],
   // Chăn nuôi
-  VatNuoi: ['Trâu', 'Bò', 'Lợn (heo)', 'Gà', 'Vịt, ngan', 'Dê', 'Chó', 'Ong (đàn)', 'Cá, thủy sản (ao)', 'Khác'],
-  QuyMoCN: ['Nông hộ', 'Gia trại', 'Trang trại'],
+  // Loại vật nuôi theo hệ số đơn vị vật nuôi (Phụ lục IV Thông tư 94/2025/TT-BNNMT, hiệu lực 01/01/2026)
+  VatNuoi: ['Trâu', 'Nghé (dưới 6 tháng)', 'Bò thịt (bò nội)', 'Bò thịt (bò lai, bò ngoại)', 'Bò sữa', 'Bê (dưới 6 tháng)',
+    'Lợn thịt (lợn nội)', 'Lợn thịt (lợn lai, ngoại)', 'Lợn nái (nội)', 'Lợn nái (lai, ngoại)', 'Lợn đực giống', 'Lợn con (dưới 28 ngày)',
+    'Gà ta (gà nội)', 'Gà thịt (công nghiệp)', 'Gà đẻ trứng', 'Vịt thịt', 'Vịt đẻ trứng', 'Ngan', 'Ngỗng', 'Chim cút', 'Bồ câu', 'Đà điểu',
+    'Dê', 'Cừu', 'Ngựa', 'Thỏ', 'Hươu sao', 'Chó', 'Mèo', 'Ong mật (đàn)', 'Chim yến (nhà)', 'Khác'],
+  QuyMoCN: ['Chăn nuôi nông hộ', 'Trang trại quy mô nhỏ', 'Trang trại quy mô vừa', 'Trang trại quy mô lớn'],
+  MucDichCN: ['Nuôi thịt', 'Sinh sản, làm giống', 'Lấy trứng', 'Lấy sữa', 'Cày kéo', 'Lấy mật', 'Làm cảnh, giữ nhà', 'Khác'],
+  NhomHo: ['Hộ khó khăn', 'Gia đình chính sách khó khăn', 'Hộ có người có công', 'Người cao tuổi neo đơn', 'Hộ có người khuyết tật', 'Hộ bảo trợ xã hội'],
+  HinhThucQua: ['Tiền mặt', 'Quà hiện vật', 'Tiền và quà'],
+  CachNopDat: ['Nộp một lần', 'Nộp hằng năm'],
   TiemPhong: ['Lở mồm long móng', 'Tụ huyết trùng', 'Viêm da nổi cục', 'Dịch tả lợn', 'Dịch tả lợn châu Phi', 'Tai xanh',
     'Cúm gia cầm', 'Newcastle', 'Dại'],
   ChuongTrai: ['Đạt vệ sinh môi trường', 'Chưa đạt', 'Nuôi thả'],
@@ -308,13 +324,13 @@ function doGet(e) {
 }
 
 /* API cho giao diện trên pages.dev: POST {fn, args} → {ok, data | err} */
-const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
+const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
   luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1, timCCCD: 1,
   nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1, guiGopY: 1, dsGopY: 1, traLoiGopY: 1 };
 
 // Các chức năng làm thay đổi dữ liệu – cán bộ xã (chỉ xem) không được gọi
 const HAM_GHI = { luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, layNoiDungLink: 1, luuDonVi: 1, luuRanhGioi: 1, luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1,
-  nhapHangLoat: 1, aiNhapNhanh: 1, aiGhepCot: 1, capNhatZalo: 1, luuLinkZalo: 1, capMaXemCCCD: 1, xemCCCD: 1, luuThongBao: 1, xoaThongBao: 1, taoLinkViTri: 1, luuChanNuoi: 1, xoaChanNuoi: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, duyetDangKy: 1, boSungHangLoat: 1, luuGDVH: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1 };
+  nhapHangLoat: 1, aiNhapNhanh: 1, aiGhepCot: 1, capNhatZalo: 1, luuLinkZalo: 1, capMaXemCCCD: 1, xemCCCD: 1, luuThongBao: 1, xoaThongBao: 1, taoLinkViTri: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, duyetDangKy: 1, boSungHangLoat: 1, luuGDVH: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1 };
 
 function doPost(e) {
   try {
@@ -466,6 +482,7 @@ function layDuLieu(token) {
     cauLD: docBang_(ss, 'CAU_LAO_DONG').reverse(),
     chanNuoi: ss.getSheetByName('CHAN_NUOI') ? docBang_(ss, 'CHAN_NUOI') : [],
     gdvh: ss.getSheetByName('GDVH') ? docBang_(ss, 'GDVH') : [],
+    quaTang: docThu_(ss, 'QUA_TANG'), dat5: docThu_(ss, 'DAT_5'), nopDat: docThu_(ss, 'NOP_DAT'), hoTro: docThu_(ss, 'HO_TRO'),
     khoKhan: dsKhoKhan_(p),
     thongTinThon: ttThon_(p.ma),
     suKien: dsSuKien_(p),
@@ -1035,6 +1052,7 @@ function luuChanNuoi(token, d) {
     if (!timDong_(ss.getSheetByName('HO_GIA_DINH'), d.MaHo)) throw new Error('Không tìm thấy hộ.');
     const o = {}; COT.CHAN_NUOI.forEach(k => o[k] = sach_(d[k]));
     o.SoLuong = String(sl); o.NgayCapNhat = bay_();
+    ['DVN', 'SoXuat', 'SanLuongXuat'].forEach(k => { const v = Number(String(d[k] || '').replace(',', '.')); o[k] = d[k] === '' || d[k] == null ? '' : (v >= 0 && v < 1e9 ? String(Math.round(v * 1000) / 1000) : ''); });
     let row = 0;
     if (o.MaCN) { row = timDong_(sh, o.MaCN); if (!row) throw new Error('Không tìm thấy dòng chăn nuôi.'); }
     else o.MaCN = maMoi_(p.ma, 'CN');
@@ -1051,6 +1069,103 @@ function xoaChanNuoi(token, ma) {
     if (r) sh.deleteRow(r);
     ghiNhatKy_(ss, p.email, 'Xóa chăn nuôi', ma);
     return true;
+  });
+}
+
+/* ===================== BẢNG PHỤ CỦA HỘ: quà tặng, đất công ích 5%, dự án hỗ trợ ===================== */
+const PHU_ = {
+  QUA_TANG: { ma: 'MaQT', loai: 'QT', so: ['GiaTri'], ngay: ['NgayTrao'], ten: 'quà tặng' },
+  DAT_5: { ma: 'MaHD', loai: 'HD', so: ['DienTich', 'DonGia', 'SoTienNam', 'GiaTriHD'], ngay: ['TuNgay', 'DenNgay'], ten: 'hợp đồng đất 5%' },
+  NOP_DAT: { ma: 'MaND', loai: 'ND', so: ['SoTien'], ngay: ['NgayNop'], ten: 'lần nộp tiền đất' },
+  HO_TRO: { ma: 'MaHT', loai: 'HT', so: ['GiaTri'], ngay: ['TuNgay', 'DenNgay'], ten: 'dự án hỗ trợ' }
+};
+function soPhu_(v, k) {
+  const s = String(v == null ? '' : v).trim().replace(/\s/g, '');
+  if (s === '') return '';
+  const n = Number(s.replace(',', '.'));
+  if (!(n >= 0 && n < 1e12)) throw new Error('Số không hợp lệ ở ô ' + k + '.');
+  return String(Math.round(n * 100) / 100);
+}
+function luuPhu(token, ten, d) {
+  const p = phien_(token), c = PHU_[ten];
+  if (!c || !d) throw new Error('Yêu cầu không hợp lệ.');
+  return voiKhoa_(() => {
+    const ss = SpreadsheetApp.openById(p.sheetId), sh = bang_(ss, ten);
+    const r0 = timDong_(ss.getSheetByName('HO_GIA_DINH'), sach_(d.MaHo));
+    if (!r0) throw new Error('Không tìm thấy hộ.');
+    const h = {}; COT.HO_GIA_DINH.forEach((k, i) => h[k] = ''); const hv = ss.getSheetByName('HO_GIA_DINH').getRange(r0, 1, 1, 3).getDisplayValues()[0];
+    const o = {}; COT[ten].forEach(k => o[k] = sach_(d[k]).slice(0, 500));
+    c.so.forEach(k => o[k] = soPhu_(d[k], k));
+    c.ngay.forEach(k => { if (o[k] && !/^\d{2}\/\d{2}\/\d{4}$/.test(o[k])) throw new Error('Ngày chưa đúng dạng dd/mm/yyyy.'); });
+    if ('ChuHo' in o) o.ChuHo = hv[1]; if ('ToXom' in o) o.ToXom = hv[2];
+    if (ten === 'NOP_DAT') {
+      const shH = ss.getSheetByName('DAT_5'); if (!shH || !timDong_(shH, o.MaHD)) throw new Error('Không tìm thấy hợp đồng đất.');
+      if (!/^20\d\d$/.test(o.Nam)) throw new Error('Năm nộp không hợp lệ.');
+      if (!(Number(o.SoTien) > 0)) throw new Error('Chưa nhập số tiền nộp.');
+    }
+    if (ten === 'HO_TRO' && !o.TenDuAn) throw new Error('Chưa nhập tên dự án, chương trình.');
+    if (ten === 'QUA_TANG' && (!/^20\d\d$/.test(o.Nam) || !o.Dot)) throw new Error('Thiếu năm hoặc đợt tặng quà.');
+    if ('NgayCapNhat' in o) o.NgayCapNhat = bay_(); if ('NgayTao' in o) o.NgayTao = bay_();
+    let row = 0;
+    if (o[c.ma]) { row = timDong_(sh, o[c.ma]); if (!row) throw new Error('Không tìm thấy dòng ' + c.ten + '.'); }
+    else o[c.ma] = maMoi_(p.ma, c.loai);
+    ghiDong_(sh, ten, o, row);
+    ghiNhatKy_(ss, p.email, (row ? 'Sửa ' : 'Thêm ') + c.ten, o.MaHo + ' – ' + o[c.ma]);
+    return { o: o };
+  });
+}
+function xoaPhu(token, ten, ma) {
+  const p = phien_(token), c = PHU_[ten];
+  if (!c) throw new Error('Yêu cầu không hợp lệ.');
+  return voiKhoa_(() => {
+    const ss = SpreadsheetApp.openById(p.sheetId), sh = ss.getSheetByName(ten);
+    const r = sh ? timDong_(sh, ma) : 0;
+    if (!r) return true;
+    if (ten === 'DAT_5') { const nd = docThu_(ss, 'NOP_DAT').filter(x => x.MaHD === ma).length; if (nd) throw new Error('Hợp đồng đã có ' + nd + ' lần nộp tiền, xóa các lần nộp trước.'); }
+    sh.deleteRow(r);
+    ghiNhatKy_(ss, p.email, 'Xóa ' + c.ten, ma);
+    return true;
+  });
+}
+/** Lưu danh sách tặng quà một đợt: thêm/sửa theo hộ; hộ bị bỏ tích (chưa trao) thì xóa khỏi đợt. */
+function luuDSQua(token, nam, dot, ds) {
+  const p = phien_(token);
+  nam = String(nam || '').trim(); dot = sach_(dot).slice(0, 100);
+  if (!/^20\d\d$/.test(nam) || !dot) throw new Error('Thiếu năm hoặc tên đợt.');
+  if (!Array.isArray(ds) || ds.length > 3000) throw new Error('Danh sách không hợp lệ.');
+  return voiKhoa_(() => {
+    const ss = SpreadsheetApp.openById(p.sheetId), sh = bang_(ss, 'QUA_TANG'); damBaoTieuDe_(sh, 'QUA_TANG');
+    const C = COT.QUA_TANG, n = C.length, v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, n).getDisplayValues() : [];
+    const hoCo = {}; docBang_(ss, 'HO_GIA_DINH').forEach(h => hoCo[h.MaHo] = h);
+    const viTri = {}; v.forEach((r, i) => { if (r[1] === nam && r[2] === dot) viTri[r[3]] = i; });
+    const giu = {}, bay = bay_(); let moi = 0, sua = 0, bo = 0;
+    const ma = maMoiNhieu_(p.ma, 'QT', ds.filter(d => d && hoCo[d.MaHo] && viTri[d.MaHo] == null).length); let j = 0;
+    ds.forEach(d => {
+      const h = hoCo[d && d.MaHo]; if (!h || giu[h.MaHo]) return; giu[h.MaHo] = 1;
+      const i = viTri[h.MaHo], cu = i == null ? {} : Object.fromEntries(C.map((k, x) => [k, v[i][x]]));
+      const o = Object.assign({}, cu, { Nam: nam, Dot: dot, MaHo: h.MaHo, ChuHo: h.ChuHo, ToXom: h.ToXom, Nhom: sach_(d.Nhom).slice(0, 300),
+        HinhThuc: sach_(d.HinhThuc).slice(0, 50), GiaTri: soPhu_(d.GiaTri, 'Giá trị'), DonViTang: sach_(d.DonViTang).slice(0, 200), GhiChu: sach_(d.GhiChu).slice(0, 300), NgayCapNhat: bay });
+      if (i == null) { o.MaQT = ma[j++]; v.push(C.map(k => o[k] == null ? '' : o[k])); moi++; }
+      else { v[i] = C.map(k => o[k] == null ? '' : o[k]); sua++; }
+    });
+    const out = v.filter(r => { if (r[1] !== nam || r[2] !== dot || giu[r[3]] || r[10]) return true; bo++; return false; });
+    if (v.length) sh.getRange(2, 1, Math.max(v.length, 1), n).clearContent();
+    if (out.length) { damBaoDong_(sh, out.length + 1, n); sh.getRange(2, 1, out.length, n).setValues(out); }
+    ghiNhatKy_(ss, p.email, 'Lưu DS quà ' + dot + ' ' + nam, moi + ' mới, ' + sua + ' sửa' + (bo ? ', bỏ ' + bo : ''));
+    return { quaTang: docBang_(ss, 'QUA_TANG') };
+  });
+}
+function xoaDotQua(token, nam, dot) {
+  const p = phien_(token);
+  return voiKhoa_(() => {
+    const ss = SpreadsheetApp.openById(p.sheetId), sh = ss.getSheetByName('QUA_TANG');
+    if (!sh || sh.getLastRow() < 2) return { quaTang: [] };
+    const n = COT.QUA_TANG.length, v = sh.getRange(2, 1, sh.getLastRow() - 1, n).getDisplayValues();
+    const out = v.filter(r => !(r[1] === String(nam) && r[2] === String(dot)));
+    sh.getRange(2, 1, v.length, n).clearContent();
+    if (out.length) sh.getRange(2, 1, out.length, n).setValues(out);
+    ghiNhatKy_(ss, p.email, 'Xóa đợt quà', dot + ' ' + nam + ' (' + (v.length - out.length) + ' hộ)');
+    return { quaTang: docBang_(ss, 'QUA_TANG') };
   });
 }
 
