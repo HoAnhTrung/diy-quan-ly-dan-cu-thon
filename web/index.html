@@ -2319,7 +2319,16 @@ function xuatBangXa(){const by=tkXa(),dmS=[...new Set(XA.thon.map(t=>t.dauMoi))]
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tong hop');XLSX.writeFile(wb,'Tong hop dan cu toan xa '+homNayVN().replace(/\//g,'-')+'.xlsx')})}
 /* ---------- THU NỘP CÁC KHOẢN ĐÓNG GÓP ---------- */
 let TN={nam:new Date().getFullYear(),muc:'kt',kt:'',du:null,loc:{to:'',tt:'',q:''},ho:'',tim:''};
-const TN_MIEN=['Đã nộp tại cơ quan/đơn vị','Hộ nghèo','Hộ cận nghèo','Đối tượng chính sách','Đang đi học','Tạm vắng'];
+const TN_MIEN=['Đã nộp tại cơ quan/đơn vị','Hộ nghèo','Hộ cận nghèo','Đối tượng chính sách','Đang đi học','Tạm vắng','Già yếu','Neo đơn','Khuyết tật','Hộ khác'];
+function tnDS(s){return String(s||'').split(',').map(x=>x.trim()).filter(Boolean)}
+/** Đối tượng miễn, giảm: danh sách có sẵn + đối tượng thôn tự thêm ở các khoản thu. */
+function tnDoiTuong(){const o=TN_MIEN.slice();((TN.du&&TN.du.kt)||[]).forEach(k=>tnDS(k.MienGiam).concat(tnDS(k.GiamCho)).forEach(x=>{if(!o.includes(x))o.push(x)}));return o}
+function tnPhanGiam(k){const g=Number(String(k&&k.TyLeGiam||'').replace(',','.'));return g>0&&g<100?g:0}
+function tnMucGiam(k){return Math.round(soTN(k.MucThu)*(100-tnPhanGiam(k))/100)}
+/** Tự nhận biết đối tượng theo dữ liệu: cấp hộ (diện hộ) và cấp người (phiếu nhân khẩu). Già yếu, Neo đơn, Hộ khác… chọn tay. */
+function tnLyHo(ds,h){return ds.find(x=>(x==='Hộ nghèo'||x==='Hộ cận nghèo')&&h.DienHo===x)||''}
+function tnLyNguoi(ds,n,k){return ds.find(x=>x==='Đã nộp tại cơ quan/đơn vị'?tnDaNopNK(n,k):x==='Đối tượng chính sách'?!!n.DoiTuongCS:x==='Đang đi học'?!!n.DangHoc:x==='Tạm vắng'?n.TinhTrang==='Tạm vắng':x==='Khuyết tật'?/khuyết tật/i.test(n.DoiTuongCS||''):false)||''}
+function tnGiamTxt(k){const g=tnPhanGiam(k);return g&&k.GiamCho?'giảm '+g+'%: '+k.GiamCho:''}
 function laNV(k){return k.Loai!=='Vận động'}
 function laTN(k){return k.CachTinh==='Theo người'||k.CachTinh==='Theo hội viên'}
 function laHV(n,hoi){return String(n.HoiDoanThe||'').split(/\s*[,;]\s*/).includes(hoi)}
@@ -2377,20 +2386,22 @@ function tnTong(k){const bt=tnBT(k.MaKT),da=tnDa(k.MaKT);let phai=0,daThu=0,soHo
   return {phai,daThu,soHo,xong,nguoi,mien,daBaoCao,daNop,trich,coBT:soHo>0}}
 function tnTuoi(n,nam){const y=namSinh(n.NgaySinh);return y?nam-y:null}
 /** Tính bộ thu 1 hộ cho khoản k. giu: {maNK:lyDo miễn} chọn tay. */
-function tnTinhHo(k,h,giu){if(k.CachTinh==='Nhập từng hộ')return null;const nam=+k.Nam,muc=soTN(k.MucThu),mien=String(k.MienGiam||'').split(',').map(s=>s.trim());
+function tnTinhHo(k,h,giu){if(k.CachTinh==='Nhập từng hộ')return null;const nam=+k.Nam,muc=soTN(k.MucThu),mien=tnDS(k.MienGiam),pg=tnPhanGiam(k),giam=pg?tnDS(k.GiamCho):[],mg=tnMucGiam(k);
   const tv=nkCuaHo(h.MaHo).filter(conSong);if(!tv.length)return null;
-  const hoMien=(mien.includes('Hộ nghèo')&&h.DienHo==='Hộ nghèo')?'Hộ nghèo':(mien.includes('Hộ cận nghèo')&&h.DienHo==='Hộ cận nghèo')?'Hộ cận nghèo':'';
-  const ct={tinh:[],mien:[],thieu:[],ho:hoMien};
-  if(k.CachTinh==='Theo hộ'){const r={MaHo:h.MaHo,SoNguoi:1,SoMien:hoMien?1:0,PhaiThu:hoMien?0:muc};if(hoMien)ct.mien.push(['','Cả hộ',hoMien]);r.ChiTiet=JSON.stringify(ct);return r}
+  const hoMien=tnLyHo(mien,h),hoGiam=hoMien?'':tnLyHo(giam,h);
+  const ct={tinh:[],mien:[],giam:[],thieu:[],ho:hoMien};if(pg)ct.pg=pg;
+  if(k.CachTinh==='Theo hộ'){const r={MaHo:h.MaHo,SoNguoi:1,SoMien:hoMien?1:0,PhaiThu:hoMien?0:hoGiam?mg:muc};if(hoMien)ct.mien.push(['','Cả hộ',hoMien]);else if(hoGiam){ct.giam.push(['','Cả hộ',hoGiam]);ct.hoGiam=hoGiam}r.ChiTiet=JSON.stringify(ct);return r}
   const hv=k.CachTinh==='Theo hội viên',tu=hv||k.TuoiTu===''?0:+k.TuoiTu;
   if(hv&&!tv.some(n=>laHV(n,k.DoiTuong)))return null;
   tv.forEach(n=>{if(hv&&!laHV(n,k.DoiTuong))return;const t=hv?0:tnTuoi(n,nam),den=hv?999:n.GioiTinh==='Nữ'?(k.TuoiDenNu!==''?+k.TuoiDenNu:(k.TuoiDen!==''?+k.TuoiDen:999)):(k.TuoiDen!==''?+k.TuoiDen:999);
     if(t==null){if(tu>0||den<999)ct.thieu.push([n.MaNK,n.HoTen]);else ct.tinh.push([n.MaNK,n.HoTen]);return}
     if(t<tu||t>den)return;
-    let ly=giu&&giu[n.MaNK]!=null?giu[n.MaNK]:(hoMien||(mien.includes('Đã nộp tại cơ quan/đơn vị')&&tnDaNopNK(n,k)?'Đã nộp tại cơ quan/đơn vị':'')||(mien.includes('Đối tượng chính sách')&&n.DoiTuongCS?'Đối tượng chính sách':'')||(mien.includes('Đang đi học')&&n.DangHoc?'Đang đi học':'')||(mien.includes('Tạm vắng')&&n.TinhTrang==='Tạm vắng'?'Tạm vắng':''));
-    if(ly)ct.mien.push([n.MaNK,n.HoTen,ly]);else ct.tinh.push([n.MaNK,n.HoTen])});
-  const so=ct.tinh.length+ct.mien.length;if(!so&&!ct.thieu.length)return null;
-  return {MaHo:h.MaHo,SoNguoi:so,SoMien:ct.mien.length,PhaiThu:ct.tinh.length*muc,ChiTiet:JSON.stringify(ct)}}
+    let ly='',lg='';
+    if(giu&&giu[n.MaNK]!=null){const g=String(giu[n.MaNK]);if(g.indexOf('Giảm|')===0){if(pg)lg=g.slice(5)}else ly=g}
+    else{ly=hoMien||tnLyNguoi(mien,n,k);if(!ly)lg=hoGiam||tnLyNguoi(giam,n,k)}
+    if(ly)ct.mien.push([n.MaNK,n.HoTen,ly]);else if(lg)ct.giam.push([n.MaNK,n.HoTen,lg]);else ct.tinh.push([n.MaNK,n.HoTen])});
+  const so=ct.tinh.length+ct.mien.length+ct.giam.length;if(!so&&!ct.thieu.length)return null;
+  return {MaHo:h.MaHo,SoNguoi:so,SoMien:ct.mien.length,PhaiThu:ct.tinh.length*muc+ct.giam.length*mg,ChiTiet:JSON.stringify(ct)}}
 function tnCT(r){try{return JSON.parse(r.ChiTiet||'{}')}catch(e){return {}}}
 const TN_TT={no:'📌 Ghi nợ sang năm sau',khong:'✖ Chưa nộp, không ghi nợ'};
 function tnNoCu(maHo){const o=[];(TN.du.kt||[]).filter(k=>+k.Nam<+TN.nam).forEach(k=>{const r=tnBT(k.MaKT)[maHo];if(!r||tnCT(r).tt!=='no')return;
@@ -2405,6 +2416,7 @@ function ghiNoTatCa(){const k=tnK(TN.kt),da=tnDa(k.MaKT);const rows=Object.value
   cho(true);goi('lapBoThu',TOKEN,k.MaKT,rows.map(r=>{const c=tnCT(r);c.tt='no';return tnDongBT(r,c)}),false).then(x=>{cho(false);TN.du.bt=x.bt;bao('Đã ghi nợ '+rows.length+' hộ');veTNBoThu()}).catch(e=>{cho(false);bao(e.message)})}
 function tnMoTaCT(r,k){const c=tnCT(r),o=[];if(k&&laTN(k)&&c.tinh)o.push(`${c.tinh.length} người × ${tien(k.MucThu)}`);
   if(c.mien&&c.mien.length)o.push('Miễn: '+c.mien.map(m=>(m[1]==='Cả hộ'?'cả hộ':m[1])+' ('+m[2]+')').join(', '));
+  if(c.giam&&c.giam.length)o.push('Giảm'+(c.pg?' '+c.pg+'%':'')+': '+c.giam.map(m=>(m[1]==='Cả hộ'?'cả hộ':m[1])+' ('+m[2]+')').join(', '));
   if(c.thieu&&c.thieu.length)o.push('⚠️ Thiếu năm sinh: '+c.thieu.map(m=>m[1]).join(', '));
   if(soTN(r.DieuChinh))o.push('Điều chỉnh '+(soTN(r.DieuChinh)>0?'+':'')+tien(r.DieuChinh));return o.join(' · ')}
 
@@ -2432,12 +2444,12 @@ function veTNKhoan(){const ks=tnKT(),ch=tnCH();
       <span class="chip" style="padding:2px 10px;font-size:12px;background:${laNV(k)?'#e7f1fb':'#e6f6ec'}">${tenLoai(k)}</span>${k.TrangThai?'<span class="chip" style="padding:2px 10px;font-size:12px">🔒 Đã khóa</span>':''}
       <span style="flex:1"></span><button class="nut vien" style="padding:4px 12px;min-height:34px" onclick="moFormKT('${k.MaKT}')">✏️ Sửa</button></div>
     <div class="t2" style="margin:4px 0">${esc(k.CachTinh==='Theo người'?'Theo lao động '+(k.TuoiTu||0)+'–'+(k.TuoiDen||'…')+' tuổi':k.CachTinh)} · ${k.CachTinh==='Nhập từng hộ'?'mức riêng từng hộ':(k.Loai==='Vận động'?'mức gợi ý ':'')+(soTN(k.MucThu)?tien(k.MucThu)+' đ'+(k.CachTinh==='Theo người'?'/người':k.CachTinh==='Theo hội viên'?'/hội viên '+esc(k.DoiTuong):'/hộ'):'<b style="color:#c92a2a">chưa nhập mức thu</b>')}${k.CachTinh==='Theo người'&&(k.TuoiTu||k.TuoiDen)?` · tuổi ${k.TuoiTu||0}–${k.TuoiDen||'…'} (nam)${k.TuoiDenNu?', '+(k.TuoiTu||0)+'–'+k.TuoiDenNu+' (nữ)':''}`:''}
-      ${k.MienGiam?' · miễn: '+esc(k.MienGiam):''} · trích lại thôn ${esc(k.TyLeThon||0)}% · nộp về ${esc(k.NopVe||'xã')}${k.HanThu?' · hạn '+esc(k.HanThu):''}</div>
+      ${k.MienGiam?' · miễn: '+esc(k.MienGiam):''}${tnGiamTxt(k)?' · '+esc(tnGiamTxt(k)):''} · trích lại thôn ${esc(k.TyLeThon||0)}% · nộp về ${esc(k.NopVe||'xã')}${k.HanThu?' · hạn '+esc(k.HanThu):''}</div>
     ${t.coBT?`<div style="height:10px;background:#eef2f0;border-radius:6px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${pc>=100?'#2f9e44':'#1971c2'}"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:3px"><span>Đã thu <b>${tien(t.daThu)}</b> / ${tien(t.phai)} đ (${pc}%)</span><span>${t.xong}/${t.soHo} hộ đủ</span></div>`
      :`<div class="t2">Chưa lập bộ thu. <a href="#" onclick="TN.kt='${k.MaKT}';TN.muc='bt';veTabTN();return false">Lập bộ thu ➜</a></div>`}
     ${k.GhiChu?`<div class="t2" style="font-size:13px;margin-top:4px">📎 ${esc(k.GhiChu)}</div>`:''}</div>`}).join('')}`}
-function moFormKT(ma){const k=ma?tnK(ma):{Nam:TN.nam,Loai:'Nghĩa vụ',CachTinh:'Theo hộ',TyLeThon:0,MucThu:'',TuoiTu:'',TuoiDen:'',TuoiDenNu:'',MienGiam:'',TyLeThon:0,NopVe:'UBND xã',HanThu:'',GhiChu:''};
+function moFormKT(ma){const k=ma?tnK(ma):{Nam:TN.nam,Loai:'Nghĩa vụ',CachTinh:'Theo hộ',TyLeThon:0,MucThu:'',TuoiTu:'',TuoiDen:'',TuoiDenNu:'',MienGiam:'',GiamCho:'',TyLeGiam:'',TyLeThon:0,NopVe:'UBND xã',HanThu:'',GhiChu:''};
   const coPT=ma&&tnPT().some(x=>x.MaKT===ma);
   hop(`<h3>${ma?'✏️ Sửa':'＋ Thêm'} khoản thu</h3>
   <label>Tên khoản thu *</label><input id="kTen" value="${esc(k.Ten||'')}" placeholder="VD: Quỹ phòng, chống thiên tai">
@@ -2449,16 +2461,26 @@ function moFormKT(ma){const k=ma?tnK(ma):{Nam:TN.nam,Loai:'Nghĩa vụ',CachTinh
   <div id="kTuoi" class="${k.CachTinh==='Theo người'?'':'an'}"><div class="o3"><div><label>Tuổi từ</label><input id="kTu" inputmode="numeric" value="${esc(k.TuoiTu)}" placeholder="18"></div>
     <div><label>Đến hết (nam)</label><input id="kDen" inputmode="numeric" value="${esc(k.TuoiDen)}" placeholder="61"></div><div><label>Đến hết (nữ)</label><input id="kDenNu" inputmode="numeric" value="${esc(k.TuoiDenNu)}" placeholder="56"></div></div>
     <div class="t2" style="font-size:13px">Tuổi tính theo năm thu (năm thu − năm sinh). Để trống = không giới hạn.</div></div>
-  <label>Miễn cho</label><div class="chon-nhieu">${chk('kMien',TN_MIEN,k.MienGiam)}</div><div class="t2" style="font-size:13px">“Đã nộp tại cơ quan/đơn vị”: lấy theo ô tích trong phiếu nhân khẩu (Bộ thu → 👥 Rà soát).</div>
+  <label>Miễn cho <small class="t2">(không thu)</small></label><div class="chon-nhieu" id="kMienO">${chk('kMien',tnDoiTuong(),k.MienGiam)}</div>
+  <label>Giảm cho <small class="t2">(thu một phần)</small></label><div class="chon-nhieu" id="kGiamO">${chk('kGiam',tnDoiTuong(),k.GiamCho)}</div>
+  <div class="o2"><div><label>Giảm bao nhiêu (%)</label><input id="kTLG" inputmode="decimal" value="${esc(k.TyLeGiam||'')}" placeholder="VD: 50"></div>
+  <div><label>Thêm đối tượng khác</label><div style="display:flex;gap:6px"><input id="kDTMoi" maxlength="40" placeholder="VD: Hộ có người ốm nặng"><button type="button" class="nut vien" onclick="themDTKT()">＋ Thêm</button></div></div></div>
+  <div class="t2" style="font-size:13px">Phần mềm tự nhận biết: hộ nghèo, cận nghèo (theo diện hộ); đối tượng chính sách, khuyết tật, đang đi học, tạm vắng (theo phiếu nhân khẩu); “Đã nộp tại cơ quan/đơn vị” lấy theo Bộ thu → 👥 Rà soát. Già yếu, Neo đơn, Hộ khác và đối tượng tự thêm: vào Bộ thu, bấm ✏️ ở từng hộ để chọn. Người vừa được miễn vừa được giảm thì tính miễn.</div>
   <div class="o3"><div><label>Trích lại thôn (%) <small class="t2">sửa được</small></label><input id="kTL" inputmode="decimal" value="${esc(k.TyLeThon===''||k.TyLeThon==null?0:k.TyLeThon)}" placeholder="0" onfocus="this.select()"><div class="t2" style="font-size:13px">Không trích thì để 0.</div></div>
   <div><label>Nộp về</label><input id="kNop" value="${esc(k.NopVe)}" placeholder="UBND xã"></div><div><label>Hạn thu</label><input id="kHan" value="${esc(k.HanThu)}" placeholder="dd/mm/yyyy"></div></div>
   <label>Ghi chú, căn cứ (số văn bản…)</label><textarea id="kGC" rows="2">${esc(k.GhiChu)}</textarea>
   ${ma?`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kKhoa" ${k.TrangThai?'checked':''} style="width:20px;min-height:20px"> 🔒 Khóa khoản thu (kết thúc đợt, không ghi thu thêm)</label>`:''}
   <div class="thanh" style="margin-top:12px">${ma&&!coPT?`<button class="nut do" onclick="xoaKT('${ma}')">🗑 Xóa</button>`:''}<span style="flex:1"></span><button class="nut vien" onclick="dongHop()">Hủy</button><button class="nut" onclick="luuKT('${ma||''}')">💾 Lưu</button></div>`)}
 function doiCachKT(v){$('kTuoi').classList.toggle('an',v!=='Theo người');$('kHoiO').classList.toggle('an',v!=='Theo hội viên');if(v==='Theo người'&&!$('kTu').value&&!$('kDen').value){$('kTu').value=18;$('kDen').value=60;$('kDenNu').value=60}}
+function themDTKT(){const v=$('kDTMoi').value.replace(/[,;]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(!v)return bao('Nhập tên đối tượng cần thêm');
+  if([...document.querySelectorAll('.kMien')].some(x=>x.value===v))return bao('Đã có “'+v+'” trong danh sách');
+  [['kMienO','kMien'],['kGiamO','kGiam']].forEach(([o,c])=>$(o).insertAdjacentHTML('beforeend',`<label><input type="checkbox" class="${c}" value="${esc(v)}">${esc(v)}</label>`));
+  $('kDTMoi').value='';bao('Đã thêm “'+v+'”: tích vào ô Miễn hoặc Giảm rồi bấm Lưu')}
 function luuKT(ma){const d={MaKT:ma,Ten:$('kTen').value,Nam:$('kNam').value,Loai:$('kLoai').value,CachTinh:$('kCach').value,DoiTuong:$('kHoi').value,MucThu:$('kMuc').value,TuoiTu:$('kTu').value,TuoiDen:$('kDen').value,TuoiDenNu:$('kDenNu').value,
-  MienGiam:layChk('kMien'),TyLeThon:$('kTL').value,NopVe:$('kNop').value,HanThu:chuanNgay($('kHan').value)||$('kHan').value,GhiChu:$('kGC').value,TrangThai:$('kKhoa')&&$('kKhoa').checked?'Đã khóa':''};
-  cho(true);goi('luuKhoanThu',TOKEN,d).then(r=>{cho(false);TN.du.kt=r.kt;dongHop();bao('Đã lưu khoản thu');veTabTN()}).catch(e=>{cho(false);bao(e.message)})}
+  MienGiam:layChk('kMien'),GiamCho:layChk('kGiam'),TyLeGiam:$('kTLG').value.trim(),TyLeThon:$('kTL').value,NopVe:$('kNop').value,HanThu:chuanNgay($('kHan').value)||$('kHan').value,GhiChu:$('kGC').value,TrangThai:$('kKhoa')&&$('kKhoa').checked?'Đã khóa':''};
+  {const g=Number(String(d.TyLeGiam).replace(',','.'));if(d.GiamCho&&!(g>0&&g<100))return bao('Nhập “Giảm bao nhiêu (%)” từ 1 đến 99');if(!d.GiamCho)d.TyLeGiam=''}
+  cho(true);goi('luuKhoanThu',TOKEN,d).then(r=>{cho(false);TN.du.kt=r.kt;dongHop();bao('Đã lưu khoản thu');veTabTN();
+    const moi=tnDS(d.MienGiam).some(x=>!TN_MIEN.slice(0,6).includes(x));if((d.GiamCho||moi)&&r.kt.length&&!('GiamCho' in r.kt[0]))alert('Đã lưu, nhưng máy chủ (Apps Script) chưa được cập nhật nên chưa lưu được phần “Giảm cho” và các đối tượng mới.\nCần dán mã máy chủ mới vào Apps Script rồi triển khai Phiên bản mới.')}).catch(e=>{cho(false);bao(e.message)})}
 function xoaKT(ma){if(!confirm('Xóa khoản thu này và bộ thu của nó?'))return;cho(true);
   goi('xoaKhoanThu',TOKEN,ma).then(r=>{cho(false);TN.du.kt=r.kt;TN.du.bt=r.bt;dongHop();bao('Đã xóa');veTabTN()}).catch(e=>{cho(false);bao(e.message)})}
 function themMauKT(){const co=tnKT().map(k=>boDau(k.Ten));
@@ -2497,7 +2519,7 @@ function veTNBoThu(){const ks=tnKT();if(!ks.length){$('tnNoi').innerHTML='<div c
       ${tnQuyCua(k)&&k.CachTinh==='Theo người'&&!k.TrangThai?`<button class="nut vien" onclick="raSoatNop()">👥 Rà soát người đã nộp tại cơ quan</button>`:''}
       <button class="nut cam" onclick="inPhieuBao()">🖨 In thông báo thu từng hộ</button><button class="nut cam" onclick="inDSThu()">🖨 In danh sách thu (ký nộp)</button><button class="nut tim" onclick="xuatDSThu()">⬇ Excel danh sách thu</button>${k.TrangThai||!(t.phai-t.daThu>0)?'':`<button class="nut vien" onclick="ghiNoTatCa()">📌 Ghi nợ các hộ còn thiếu</button>`}</div>`
     :k.CachTinh==='Nhập từng hộ'?`<p>Khoản này mỗi hộ một mức (VD thuê đất 5%). Bấm “＋ Thêm hộ vào bộ thu”, chọn hộ, nhập số tiền phải nộp.</p>${k.TrangThai?'':`<button class="nut" onclick="themHoBT()">＋ Thêm hộ vào bộ thu</button>`}`
-    :`<p>Chưa lập bộ thu. Phần mềm tự tính cho từng hộ theo dân cư hiện tại: ${k.CachTinh==='Theo hội viên'?`mỗi hội viên ${esc(k.DoiTuong)} một suất, `:k.CachTinh==='Theo người'?`người từ ${k.TuoiTu||0} đến ${k.TuoiDen||'…'} tuổi (nữ đến ${k.TuoiDenNu||k.TuoiDen||'…'}), `:'mỗi hộ một suất, '}miễn: ${esc(k.MienGiam||'không')}.</p>
+    :`<p>Chưa lập bộ thu. Phần mềm tự tính cho từng hộ theo dân cư hiện tại: ${k.CachTinh==='Theo hội viên'?`mỗi hội viên ${esc(k.DoiTuong)} một suất, `:k.CachTinh==='Theo người'?`người từ ${k.TuoiTu||0} đến ${k.TuoiDen||'…'} tuổi (nữ đến ${k.TuoiDenNu||k.TuoiDen||'…'}), `:'mỗi hộ một suất, '}miễn: ${esc(k.MienGiam||'không')}${tnGiamTxt(k)?'; '+esc(tnGiamTxt(k)):''}.</p>
       ${k.TrangThai?'':k.CachTinh==='Nhập từng hộ'?`<button class="nut" onclick="themHoBT()">＋ Thêm hộ vào bộ thu</button>`:`${tnQuyCua(k)&&k.CachTinh==='Theo người'?`<button class="nut vien" onclick="raSoatNop()">👥 Rà soát người đã nộp tại cơ quan</button> `:''}<button class="nut" onclick="lapBT(0)">⚙️ Lập bộ thu</button>`}`}</div>
   ${t.coBT?`<div class="o3"><div><select onchange="TN.loc.to=this.value;veTNBoThu()"><option value="">Tất cả tổ</option>${toS.map(x=>`<option ${x===TN.loc.to?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
     <div><select onchange="TN.loc.tt=this.value;veTNBoThu()">${[['','Tất cả hộ'],['chua','Chưa nộp'],['thieu','Nộp chưa đủ'],['du','Đã nộp đủ'],['no','📌 Ghi nợ năm sau'],['khong','✖ Không ghi nợ']].map(o=>`<option value="${o[0]}" ${o[0]===TN.loc.tt?'selected':''}>${o[1]}</option>`).join('')}</select></div>
@@ -2516,19 +2538,23 @@ function lapBT(capNhat){const k=tnK(TN.kt),bt=tnBT(k.MaKT),rows=[];let tong=0,gi
   if(!confirm(`${capNhat?'Cập nhật':'Lập'} bộ thu “${k.Ten}”: ${rows.length} hộ, tổng phải thu ${tien(tong)} đ.${giuTay?`\n${giuTay} hộ đã chỉnh tay được giữ nguyên.`:''}${thieu?`\n⚠️ ${thieu} người thiếu năm sinh chưa được tính – bổ sung ngày sinh rồi cập nhật lại.`:''}\n\nTiếp tục?`))return;
   cho(true);goi('lapBoThu',TOKEN,k.MaKT,rows,!!capNhat).then(r=>{cho(false);TN.du.bt=r.bt;bao('Đã lưu bộ thu');veTabTN()}).catch(e=>{cho(false);bao(e.message)})}
 function suaBT(maHo){const k0=tnK(TN.kt);if(k0.CachTinh==='Nhập từng hộ')return themHoBT(maHo);const k=k0,r=tnBT(k.MaKT)[maHo],h=DL.ho.find(x=>x.MaHo===maHo)||{},c=tnCT(r);
-  const lyMien={};(c.mien||[]).forEach(m=>lyMien[m[0]]=m[2]);
-  const ds=laTN(k)?(c.tinh||[]).concat(c.mien||[]).filter(m=>m[0]):[];
+  const lyMien={},lyGiam={};(c.mien||[]).forEach(m=>lyMien[m[0]]=m[2]);(c.giam||[]).forEach(m=>lyGiam[m[0]]=m[2]);
+  const ds=laTN(k)?(c.tinh||[]).concat(c.mien||[],c.giam||[]).filter(m=>m[0]):[],pg=tnPhanGiam(k),dsLy=tnDoiTuong().concat(TN_LYDO).filter((v,i,a)=>a.indexOf(v)===i);
+  const hoMien=soTN(r.PhaiThu)===0,hoGiam=!hoMien&&(c.giam||[]).length>0,lyHo=c.ho||c.hoGiam||((c.mien||[])[0]||(c.giam||[])[0]||[])[2]||'';
   hop(`<h3>✏️ ${esc(h.ChuHo||r.ChuHo)} – ${esc(k.Ten)}</h3>
-  ${laTN(k)?`<div class="t2">Chọn “Tính” hoặc lý do miễn cho từng người trong độ tuổi đóng:</div>
-   <table><tbody>${ds.map(m=>`<tr><td>${esc(m[1])}</td><td><select class="sbtNK" data-ma="${esc(m[0])}" data-ten="${esc(m[1])}"><option value="">✔ Tính</option>${TN_LYDO.concat(TN_MIEN).filter((v,i,a)=>a.indexOf(v)===i).map(l=>`<option ${lyMien[m[0]]===l?'selected':''}>${esc(l)}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td class="t2">Không có người trong độ tuổi.</td></tr>'}</tbody></table>
+  ${laTN(k)?`<div class="t2">Chọn “Tính đủ”, miễn${pg?' hoặc giảm '+pg+'%':''} cho từng người trong độ tuổi đóng:</div>
+   <table><tbody>${ds.map(m=>`<tr><td>${esc(m[1])}</td><td><select class="sbtNK" data-ma="${esc(m[0])}" data-ten="${esc(m[1])}"><option value="">✔ Tính đủ</option>${dsLy.map(l=>`<option value="${esc(l)}" ${lyMien[m[0]]===l?'selected':''}>Miễn – ${esc(l)}</option>`).join('')}${pg?dsLy.map(l=>`<option value="Giảm|${esc(l)}" ${lyGiam[m[0]]===l?'selected':''}>Giảm ${pg}% – ${esc(l)}</option>`).join(''):''}</select></td></tr>`).join('')||'<tr><td class="t2">Không có người trong độ tuổi.</td></tr>'}</tbody></table>
    ${(c.thieu||[]).length?`<div class="t2">⚠️ Thiếu năm sinh (chưa tính): ${(c.thieu||[]).map(m=>esc(m[1])).join(', ')}</div>`:''}`
-  :`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="sbtMienHo" ${soTN(r.PhaiThu)===0?'checked':''} style="width:20px;min-height:20px"> Miễn cả hộ</label><select id="sbtLyHo">${opts(TN_MIEN.concat(TN_LYDO),c.ho||(c.mien&&c.mien[0]&&c.mien[0][2])||'')}</select>`}
+  :`<div class="o2"><div><label>Áp dụng cho hộ</label><select id="sbtCheDo"><option value="">Thu đủ</option><option value="mien" ${hoMien?'selected':''}>Miễn cả hộ</option>${pg?`<option value="giam" ${hoGiam?'selected':''}>Giảm ${pg}% (còn ${tien(tnMucGiam(k))} đ)</option>`:''}</select></div>
+   <div><label>Đối tượng, lý do</label><select id="sbtLyHo">${opts(dsLy,lyHo)}</select></div></div>`}
   <div class="o2"><div><label>Điều chỉnh (+ tăng / − giảm, đồng)</label><input id="sbtDC" value="${esc(soTN(r.DieuChinh)||'')}" placeholder="VD: -10000"></div><div><label>Ghi chú</label><input id="sbtGC" value="${esc(r.GhiChu)}"></div></div>
   <div class="thanh" style="margin-top:12px"><button class="nut vien" onclick="luuSuaBT('${maHo}',1)">↺ Tính lại tự động</button><span style="flex:1"></span><button class="nut vien" onclick="dongHop()">Hủy</button><button class="nut" onclick="luuSuaBT('${maHo}')">💾 Lưu</button></div>`)}
 function luuSuaBT(maHo,tuDong){const k=tnK(TN.kt),h=DL.ho.find(x=>x.MaHo===maHo)||{MaHo:maHo},muc=soTN(k.MucThu);let row;
   if(tuDong)row=tnTinhHo(k,h)||{MaHo:maHo,SoNguoi:0,SoMien:0,PhaiThu:0,ChiTiet:'{}'};
   else if(laTN(k)){const giu={};document.querySelectorAll('.sbtNK').forEach(s=>giu[s.dataset.ma]=s.value);row=tnTinhHo(k,h,giu)||{MaHo:maHo,SoNguoi:0,SoMien:0,PhaiThu:0,ChiTiet:'{}'}}
-  else{const m=$('sbtMienHo').checked,ly=$('sbtLyHo').value;row={MaHo:maHo,SoNguoi:1,SoMien:m?1:0,PhaiThu:m?0:muc,ChiTiet:JSON.stringify({tinh:[],mien:m?[['','Cả hộ',ly]]:[],thieu:[],ho:m?ly:''})}}
+  else{const cd=$('sbtCheDo').value,ly=$('sbtLyHo').value,pg=tnPhanGiam(k),m=cd==='mien',g=cd==='giam'&&pg>0;
+    const ct={tinh:[],mien:m?[['','Cả hộ',ly]]:[],giam:g?[['','Cả hộ',ly]]:[],thieu:[],ho:m?ly:''};if(g){ct.hoGiam=ly;ct.pg=pg}
+    row={MaHo:maHo,SoNguoi:1,SoMien:m?1:0,PhaiThu:m?0:g?tnMucGiam(k):muc,ChiTiet:JSON.stringify(ct)}}
   {const tt=tnCT(tnBT(k.MaKT)[maHo]||{}).tt;if(tt){const c=tnCT(row);c.tt=tt;row.ChiTiet=JSON.stringify(c)}}
   row.DieuChinh=tuDong?'0':String(soTN($('sbtDC').value));row.GhiChu=$('sbtGC').value;row.Tay=!tuDong;
   cho(true);goi('lapBoThu',TOKEN,k.MaKT,[row],false).then(r=>{cho(false);TN.du.bt=r.bt;dongHop();bao('Đã lưu');veTabTN()}).catch(e=>{cho(false);bao(e.message)})}
@@ -2570,7 +2596,7 @@ function tnDauVB(){const v=vbCH();return {cap:(v.capTren||'UBND XÃ').toUpperCas
 function tnPhieuHo(maHo){const ks=tnKT(),hoMap={};DL.ho.forEach(h=>hoMap[h.MaHo]=h);const h=hoMap[maHo]||{};let tongCon=0,tongBB=0;
   const dong=ks.map(k=>{const r=tnBT(k.MaKT)[maHo];if(!r)return null;const p=Math.max(0,soTN(r.PhaiThu)+soTN(r.DieuChinh)),d=tnDa(k.MaKT)[maHo]||0,con=Math.max(0,p-d);
     if(laNV(k)){tongCon+=con;tongBB+=p}
-    const c=tnCT(r),cach=laTN(k)?`${(c.tinh||[]).length} người × ${tien(k.MucThu)}`+((c.mien||[]).length?` (miễn ${(c.mien||[]).length})`:''):(p?'Theo hộ':'Miễn');
+    const c=tnCT(r),cach=laTN(k)?`${(c.tinh||[]).length} người × ${tien(k.MucThu)}`+((c.giam||[]).length?` + ${c.giam.length} người giảm ${c.pg||''}%`:'')+((c.mien||[]).length?` (miễn ${(c.mien||[]).length})`:''):(p?((c.giam||[]).length?'Theo hộ, giảm '+(c.pg||'')+'%':'Theo hộ'):'Miễn');
     return {k,p,d,con,cach:k.CachTinh==='Nhập từng hộ'?'Theo hợp đồng':cach,gc:r.GhiChu}}).filter(Boolean);
   tnNoCu(maHo).forEach(n=>{dong.push(Object.assign(n,{cach:'Nợ năm '+n.k.Nam}));tongCon+=n.con});
   return {h,dong,tongCon,tongBB}}

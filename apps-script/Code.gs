@@ -40,7 +40,7 @@ const COT = {
   NHAT_KY: ['ThoiGian', 'NguoiDung', 'HanhDong', 'ChiTiet'],
   CHAN_NUOI: ['MaCN', 'MaHo', 'VatNuoi', 'SoLuong', 'QuyMo', 'TiemPhong', 'NgayTiem', 'ChuongTrai', 'GhiChu', 'NgayCapNhat'],
   GDVH: ['MaGD', 'Nam', 'MaHo', 'ChuHo', 'ToXom', 'TuCham', 'DiemHop', 'KhongXet', 'LyDo', 'KetQua', 'Dat3Nam', 'DeNghiGK', 'BieuQuyet', 'GhiChu', 'NgayCapNhat'],
-  KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong'],
+  KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong', 'GiamCho', 'TyLeGiam'],
   BO_THU: ['MaBT', 'MaKT', 'MaHo', 'ChuHo', 'ToXom', 'SoNguoi', 'SoMien', 'DieuChinh', 'PhaiThu', 'ChiTiet', 'GhiChu', 'Tay', 'NgayLap'],
   PHIEU_THU: ['MaPT', 'SoPhieu', 'Ngay', 'MaKT', 'TenKT', 'MaHo', 'ChuHo', 'ToXom', 'SoTien', 'HinhThuc', 'NguoiNop', 'NguoiThu', 'GhiChu', 'TrangThai', 'NgayTao', 'NguoiGhi'],
   NOP_TREN: ['MaNT', 'Ngay', 'MaKT', 'TenKT', 'SoTienThu', 'TrichThon', 'NopXa', 'NguoiNop', 'NguoiNhan', 'ChungTu', 'GhiChu', 'TrangThai', 'NgayTao'],
@@ -66,7 +66,7 @@ const TIEU_DE = {
   NHAT_KY: ['Thời gian', 'Người dùng', 'Hành động', 'Chi tiết'],
   CHAN_NUOI: ['Mã', 'Mã hộ', 'Vật nuôi', 'Số lượng', 'Quy mô', 'Đã tiêm phòng', 'Ngày tiêm gần nhất', 'Chuồng trại', 'Ghi chú', 'Cập nhật'],
   GDVH: ['Mã', 'Năm', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Hộ tự chấm', 'Họp thôn chấm', 'Không xét', 'Lý do', 'Kết quả', 'Đạt 3 năm liền', 'Đề nghị giấy khen', 'Biểu quyết (%)', 'Ghi chú', 'Cập nhật'],
-  KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể'],
+  KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể', 'Giảm cho', 'Giảm (%)'],
   BO_THU: ['Mã', 'Mã khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số người tính', 'Số người miễn', 'Điều chỉnh (đ)', 'Phải thu (đ)', 'Chi tiết', 'Ghi chú', 'Sửa tay', 'Ngày lập'],
   PHIEU_THU: ['Mã', 'Số phiếu', 'Ngày thu', 'Mã khoản thu', 'Khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số tiền (đ)', 'Hình thức', 'Người nộp', 'Người thu', 'Ghi chú', 'Trạng thái', 'Ngày ghi', 'Tài khoản ghi'],
   NOP_TREN: ['Mã', 'Ngày nộp', 'Mã khoản thu', 'Khoản thu', 'Số đã thu (đ)', 'Trích lại thôn (đ)', 'Số nộp (đ)', 'Người nộp', 'Người nhận', 'Chứng từ', 'Ghi chú', 'Trạng thái', 'Ngày ghi'],
@@ -1671,7 +1671,13 @@ function traLoiGopY(token, ma, tt, traLoi) {
 /* ===================== THU NỘP CÁC KHOẢN ĐÓNG GÓP ===================== */
 // Khoản thu (theo năm) → Bộ thu (mỗi hộ × khoản 1 dòng, lập ở máy, lưu ở đây) → Phiếu thu (mỗi lần thu) → Nộp về xã (trích % lại thôn).
 const THU_LOAI = ['Nghĩa vụ', 'Vận động'], THU_CACH = ['Theo hộ', 'Theo người', 'Theo hội viên', 'Nhập từng hộ'], THU_HT = ['Tiền mặt', 'Chuyển khoản'];
-const THU_MIEN = ['Đã nộp tại cơ quan/đơn vị', 'Hộ nghèo', 'Hộ cận nghèo', 'Đối tượng chính sách', 'Đang đi học', 'Tạm vắng'];
+const THU_MIEN = ['Đã nộp tại cơ quan/đơn vị', 'Hộ nghèo', 'Hộ cận nghèo', 'Đối tượng chính sách', 'Đang đi học', 'Tạm vắng', 'Già yếu', 'Neo đơn', 'Khuyết tật', 'Hộ khác'];
+/** Danh sách đối tượng miễn/giảm: nhận cả đối tượng thôn tự thêm (tối đa 20 mục, mỗi mục 40 ký tự). */
+function dsDoiTuongThu_(s) {
+  const out = [];
+  String(s || '').split(',').forEach(x => { x = String(x).replace(/[;=+@]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^-+/, '').trim().slice(0, 40); if (x && out.indexOf(x) < 0 && out.length < 20) out.push(x); });
+  return out.join(', ');
+}
 function soTien_(v, tenO) {
   const s = String(v == null ? '' : v).replace(/[.\s,đ]/g, '');
   if (s === '') return 0;
@@ -1710,11 +1716,15 @@ function luuKhoanThu(token, d) {
   if (tl !== '' && !(Number(tl) >= 0 && Number(tl) <= 100)) throw new Error('Tỷ lệ trích lại thôn phải từ 0 đến 100%.');
   const doiTuong = d.CachTinh === 'Theo hội viên' ? String(d.DoiTuong || '').trim() : '';
   if (d.CachTinh === 'Theo hội viên' && DANH_MUC.HoiDoanThe.indexOf(doiTuong) < 0) throw new Error('Chọn hội, đoàn thể thu hội phí.');
-  const mien = String(d.MienGiam || '').split(',').map(s => s.trim()).filter(s => THU_MIEN.indexOf(s) >= 0).join(', ');
+  const mien = dsDoiTuongThu_(d.MienGiam);
+  const giamCho = dsDoiTuongThu_(d.GiamCho);
+  const tlg = String(d.TyLeGiam == null ? '' : d.TyLeGiam).trim().replace(',', '.');
+  if (giamCho && !(Number(tlg) > 0 && Number(tlg) < 100)) throw new Error('Tỷ lệ giảm phải từ 1 đến 99%.');
   const o = { Nam: nam, Ten: ten, Loai: d.Loai, CachTinh: d.CachTinh, MucThu: String(soTien_(d.MucThu, 'Mức thu')),
     TuoiTu: tuoi(d.TuoiTu, 'Tuổi từ'), TuoiDen: tuoi(d.TuoiDen, 'Tuổi đến (nam)'), TuoiDenNu: tuoi(d.TuoiDenNu, 'Tuổi đến (nữ)'), MienGiam: mien,
     TyLeThon: tl === '' ? '0' : String(Math.round(Number(tl) * 100) / 100), NopVe: sach_(d.NopVe).slice(0, 100), HanThu: ngayVN_(d.HanThu, 'Hạn thu'),
-    GhiChu: sach_(d.GhiChu).slice(0, 500), TrangThai: d.TrangThai === 'Đã khóa' ? 'Đã khóa' : '', NgayCapNhat: bay_(), DoiTuong: doiTuong };
+    GhiChu: sach_(d.GhiChu).slice(0, 500), TrangThai: d.TrangThai === 'Đã khóa' ? 'Đã khóa' : '', NgayCapNhat: bay_(), DoiTuong: doiTuong,
+    GiamCho: giamCho, TyLeGiam: giamCho ? String(Math.round(Number(tlg) * 100) / 100) : '' };
   return voiKhoa_(() => {
     const ss = SpreadsheetApp.openById(p.sheetId), sh = bangThu_(ss, 'KHOAN_THU');
     let r = 0;
