@@ -34,17 +34,17 @@ const COT = {
               'DoiTuongCS', 'HuongTroCap',
               'LD_TinhTrang', 'LD_TrinhDoPT', 'LD_CMKT', 'LD_ChuyenNganh', 'LD_ViThe', 'LD_CongViec',
               'LD_NoiLam', 'LD_BHXH', 'LD_NhuCau', 'LD_NgayDieuTra', 'Zalo',
-              'DangHoc', 'TruongHoc', 'NoiOHienTai', 'NangKhieu', 'NoNH', 'HoTenCha', 'HoTenMe', 'NopNoiKhac'],
+              'DangHoc', 'TruongHoc', 'NoiOHienTai', 'NangKhieu', 'NoNH', 'HoTenCha', 'HoTenMe', 'NopNoiKhac', 'DongHoiPhi'],
   BIEN_DONG: ['MaBD', 'Ngay', 'Loai', 'MaNK', 'HoTen', 'MaHo', 'NoiDung', 'ThoiGianNhap'],
   CAU_LAO_DONG: ['MaCau', 'DonVi', 'NganhNghe', 'SoLuong', 'YeuCau', 'MucLuong', 'NoiLam', 'LienHe', 'Ngay', 'TinhTrang'],
   NHAT_KY: ['ThoiGian', 'NguoiDung', 'HanhDong', 'ChiTiet'],
   CHAN_NUOI: ['MaCN', 'MaHo', 'VatNuoi', 'SoLuong', 'QuyMo', 'TiemPhong', 'NgayTiem', 'ChuongTrai', 'GhiChu', 'NgayCapNhat', 'DVN', 'MucDich', 'NgayBatDau', 'DuKienXuat', 'SoXuat', 'SanLuongXuat'],
   QUA_TANG: ['MaQT', 'Nam', 'Dot', 'MaHo', 'ChuHo', 'ToXom', 'Nhom', 'HinhThuc', 'GiaTri', 'DonViTang', 'DaTrao', 'NgayTrao', 'NguoiNhan', 'GhiChu', 'NgayCapNhat'],
-  DAT_5: ['MaHD', 'MaHo', 'ChuHo', 'SoHD', 'ViTri', 'DienTich', 'DonGia', 'SoTienNam', 'GiaTriHD', 'TuNgay', 'DenNgay', 'CachNop', 'TrangThai', 'GhiChu', 'NgayCapNhat'],
+  DAT_5: ['MaHD', 'MaHo', 'ChuHo', 'SoHD', 'ViTri', 'DienTich', 'DonGia', 'SoTienNam', 'GiaTriHD', 'TuNgay', 'DenNgay', 'CachNop', 'TrangThai', 'GhiChu', 'NgayCapNhat', 'DonViGia'],
   NOP_DAT: ['MaND', 'MaHD', 'MaHo', 'Nam', 'SoTien', 'NgayNop', 'NguoiNop', 'NguoiThu', 'GhiChu', 'NgayTao'],
   HO_TRO: ['MaHT', 'MaHo', 'NguoiHuong', 'TenDuAn', 'NoiDung', 'CoQuan', 'GiaTri', 'TuNgay', 'DenNgay', 'GhiChu', 'NgayCapNhat'],
   GDVH: ['MaGD', 'Nam', 'MaHo', 'ChuHo', 'ToXom', 'TuCham', 'DiemHop', 'KhongXet', 'LyDo', 'KetQua', 'Dat3Nam', 'DeNghiGK', 'BieuQuyet', 'GhiChu', 'NgayCapNhat'],
-  KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong', 'GiamCho', 'TyLeGiam'],
+  KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong', 'GiamCho', 'TyLeGiam', 'DieuKien'],
   BO_THU: ['MaBT', 'MaKT', 'MaHo', 'ChuHo', 'ToXom', 'SoNguoi', 'SoMien', 'DieuChinh', 'PhaiThu', 'ChiTiet', 'GhiChu', 'Tay', 'NgayLap'],
   PHIEU_THU: ['MaPT', 'SoPhieu', 'Ngay', 'MaKT', 'TenKT', 'MaHo', 'ChuHo', 'ToXom', 'SoTien', 'HinhThuc', 'NguoiNop', 'NguoiThu', 'GhiChu', 'TrangThai', 'NgayTao', 'NguoiGhi'],
   NOP_TREN: ['MaNT', 'Ngay', 'MaKT', 'TenKT', 'SoTienThu', 'TrichThon', 'NopXa', 'NguoiNop', 'NguoiNhan', 'ChungTu', 'GhiChu', 'TrangThai', 'NgayTao'],
@@ -63,18 +63,18 @@ const TIEU_DE = {
               'LĐ – Tình trạng hoạt động', 'LĐ – Trình độ phổ thông', 'LĐ – Trình độ CMKT', 'LĐ – Chuyên ngành',
               'LĐ – Vị thế việc làm', 'LĐ – Công việc cụ thể', 'LĐ – Nơi làm việc', 'LĐ – BHXH', 'LĐ – Nhu cầu',
               'LĐ – Ngày điều tra', 'Zalo',
-              'Đang học (cấp/bậc)', 'Trường đang học', 'Đang ở đâu, làm gì', 'Năng khiếu', 'Nợ ngân hàng', 'Họ tên cha', 'Họ tên mẹ', 'Đã nộp tại cơ quan, đơn vị'],
+              'Đang học (cấp/bậc)', 'Trường đang học', 'Đang ở đâu, làm gì', 'Năng khiếu', 'Nợ ngân hàng', 'Họ tên cha', 'Họ tên mẹ', 'Đã nộp tại cơ quan, đơn vị', 'Đóng hội phí tại (người ở nhiều hội)'],
   BIEN_DONG: ['Mã BĐ', 'Ngày', 'Loại biến động', 'Mã NK', 'Họ và tên', 'Mã hộ', 'Nội dung', 'Thời gian nhập'],
   CAU_LAO_DONG: ['Mã', 'Đơn vị / hộ cần tuyển', 'Ngành nghề', 'Số lượng', 'Yêu cầu', 'Mức lương', 'Nơi làm việc',
                  'Liên hệ', 'Ngày ghi', 'Tình trạng'],
   NHAT_KY: ['Thời gian', 'Người dùng', 'Hành động', 'Chi tiết'],
   CHAN_NUOI: ['Mã', 'Mã hộ', 'Vật nuôi', 'Số lượng', 'Quy mô (của hộ)', 'Đã tiêm phòng', 'Ngày tiêm gần nhất', 'Chuồng trại', 'Ghi chú', 'Cập nhật', 'Đơn vị vật nuôi (ĐVN)', 'Mục đích nuôi', 'Bắt đầu nuôi', 'Dự kiến xuất', 'Số con xuất trong kỳ', 'Sản lượng xuất (kg)'],
   QUA_TANG: ['Mã', 'Năm', 'Đợt', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Nhóm hộ', 'Hình thức', 'Giá trị (đ)', 'Đơn vị tặng', 'Đã trao', 'Ngày trao', 'Người nhận', 'Ghi chú', 'Cập nhật'],
-  DAT_5: ['Mã HĐ', 'Mã hộ', 'Chủ hộ', 'Số hợp đồng', 'Vị trí, xứ đồng', 'Diện tích (m²)', 'Đơn giá (đ/m²/năm)', 'Tiền mỗi năm (đ)', 'Giá trị hợp đồng (đ)', 'Từ ngày', 'Đến ngày', 'Cách nộp', 'Trạng thái', 'Ghi chú', 'Cập nhật'],
+  DAT_5: ['Mã HĐ', 'Mã hộ', 'Chủ hộ', 'Số hợp đồng', 'Vị trí, xứ đồng', 'Diện tích (m²)', 'Đơn giá (đ/m²/năm)', 'Tiền mỗi năm (đ)', 'Giá trị hợp đồng (đ)', 'Từ ngày', 'Đến ngày', 'Cách nộp', 'Trạng thái', 'Ghi chú', 'Cập nhật', 'Cách tính giá'],
   NOP_DAT: ['Mã', 'Mã HĐ', 'Mã hộ', 'Năm', 'Số tiền (đ)', 'Ngày nộp', 'Người nộp', 'Người thu', 'Ghi chú', 'Ngày ghi'],
   HO_TRO: ['Mã', 'Mã hộ', 'Người hưởng', 'Tên dự án, chương trình', 'Nội dung hỗ trợ', 'Cơ quan, nguồn', 'Giá trị (đ)', 'Từ ngày', 'Đến ngày', 'Ghi chú', 'Cập nhật'],
   GDVH: ['Mã', 'Năm', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Hộ tự chấm', 'Họp thôn chấm', 'Không xét', 'Lý do', 'Kết quả', 'Đạt 3 năm liền', 'Đề nghị giấy khen', 'Biểu quyết (%)', 'Ghi chú', 'Cập nhật'],
-  KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể', 'Giảm cho', 'Giảm (%)'],
+  KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể', 'Giảm cho', 'Giảm (%)', 'Điều kiện tự đặt'],
   BO_THU: ['Mã', 'Mã khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số người tính', 'Số người miễn', 'Điều chỉnh (đ)', 'Phải thu (đ)', 'Chi tiết', 'Ghi chú', 'Sửa tay', 'Ngày lập'],
   PHIEU_THU: ['Mã', 'Số phiếu', 'Ngày thu', 'Mã khoản thu', 'Khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số tiền (đ)', 'Hình thức', 'Người nộp', 'Người thu', 'Ghi chú', 'Trạng thái', 'Ngày ghi', 'Tài khoản ghi'],
   NOP_TREN: ['Mã', 'Ngày nộp', 'Mã khoản thu', 'Khoản thu', 'Số đã thu (đ)', 'Trích lại thôn (đ)', 'Số nộp (đ)', 'Người nộp', 'Người nhận', 'Chứng từ', 'Ghi chú', 'Trạng thái', 'Ngày ghi'],
@@ -895,13 +895,14 @@ function luuNhanKhau(token, d) {
   if (!sach_(d.MaHo)) throw new Error('Thiếu mã hộ.');
   return voiKhoa_(() => {
     const ss = SpreadsheetApp.openById(p.sheetId);
-    const sh = ss.getSheetByName('NHAN_KHAU');
+    const sh = ss.getSheetByName('NHAN_KHAU'); damBaoTieuDe_(sh, 'NHAN_KHAU');
     const o = {};
     let row = d.MaNK ? timDong_(sh, String(d.MaNK)) : 0;
     if (d.MaNK && !row) throw new Error('Không tìm thấy nhân khẩu ' + d.MaNK);
     const cu = row ? sh.getRange(row, 1, 1, COT.NHAN_KHAU.length).getDisplayValues()[0] : [];
     COT.NHAN_KHAU.forEach((c, i) => o[c] = d[c] === undefined ? (cu[i] || '') : sach_(d[c]));
     if (!o.TinhTrang) o.TinhTrang = 'Thường trú';
+    if (o.DongHoiPhi && DANH_MUC.HoiDoanThe.indexOf(o.DongHoiPhi) < 0) o.DongHoiPhi = '';
     // CCCD: ô còn dấu • nghĩa là không đổi → giữ số cũ trong Sheet
     const iCCCD = COT.NHAN_KHAU.indexOf('CCCD') + 1;
     if (String(d.CCCD || '').indexOf('•') >= 0) {
@@ -1257,6 +1258,7 @@ function luuPhu(token, ten, d) {
       if (!/^20\d\d$/.test(o.Nam)) throw new Error('Năm nộp không hợp lệ.');
       if (!(Number(o.SoTien) > 0)) throw new Error('Chưa nhập số tiền nộp.');
     }
+    if (ten === 'DAT_5') { if (['m2', 'sao', 'khoan', 'khong'].indexOf(o.DonViGia) < 0) o.DonViGia = 'm2'; if (o.DonViGia === 'khong') { o.SoTienNam = 0; o.GiaTriHD = 0; o.CachNop = ''; } }
     if (ten === 'HO_TRO' && !o.TenDuAn) throw new Error('Chưa nhập tên dự án, chương trình.');
     if (ten === 'QUA_TANG' && (!/^20\d\d$/.test(o.Nam) || !o.Dot)) throw new Error('Thiếu năm hoặc đợt tặng quà.');
     if ('NgayCapNhat' in o) o.NgayCapNhat = bay_(); if ('NgayTao' in o) o.NgayTao = bay_();
@@ -1941,7 +1943,7 @@ function traLoiGopY(token, ma, tt, traLoi) {
 
 /* ===================== THU NỘP CÁC KHOẢN ĐÓNG GÓP ===================== */
 // Khoản thu (theo năm) → Bộ thu (mỗi hộ × khoản 1 dòng, lập ở máy, lưu ở đây) → Phiếu thu (mỗi lần thu) → Nộp về xã (trích % lại thôn).
-const THU_LOAI = ['Nghĩa vụ', 'Vận động'], THU_CACH = ['Theo hộ', 'Theo người', 'Theo hội viên', 'Nhập từng hộ'], THU_HT = ['Tiền mặt', 'Chuyển khoản'];
+const THU_LOAI = ['Nghĩa vụ', 'Vận động'], THU_CACH = ['Theo hộ', 'Theo người', 'Theo hội viên', 'Nhập từng hộ', 'Theo hợp đồng đất 5%'], THU_HT = ['Tiền mặt', 'Chuyển khoản'];
 const THU_MIEN = ['Đã nộp tại cơ quan/đơn vị', 'Hộ nghèo', 'Hộ cận nghèo', 'Đối tượng chính sách', 'Đang đi học', 'Tạm vắng', 'Già yếu', 'Neo đơn', 'Khuyết tật', 'Hộ khác'];
 /** Danh sách đối tượng miễn/giảm: nhận cả đối tượng thôn tự thêm (tối đa 20 mục, mỗi mục 40 ký tự). */
 function dsDoiTuongThu_(s) {
@@ -1972,6 +1974,22 @@ function layThuNop(token) {
   return { kt: docThu_(ss, 'KHOAN_THU'), bt: docThu_(ss, 'BO_THU'), pt: docThu_(ss, 'PHIEU_THU'), nt: docThu_(ss, 'NOP_TREN') };
 }
 
+/** Điều kiện tự đặt của khoản thu: mảng JSON [{ap,tr,ss,gt}] (ap: mien|giam|chi). */
+function dieuKienThu_(v) {
+  v = String(v == null ? '' : v).trim(); if (!v) return '';
+  let a; try { a = JSON.parse(v); } catch (e) { throw new Error('Điều kiện tự đặt không hợp lệ.'); }
+  if (!Array.isArray(a) || a.length > 20) throw new Error('Điều kiện tự đặt không hợp lệ (tối đa 20 điều kiện).');
+  const tr = ['tuoi', 'gioi', 'hoi', 'cs', 'dv', 'tt', 'nghe', 'dien', 'nhom', 'to', 'sonk', 'dat', 'duan'], ss = ['>=', '<=', '=', '>', '<', 'la', 'khong', 'co', 'kc'];
+  const b = a.map(c => {
+    c = c || {};
+    if (['mien', 'giam', 'chi'].indexOf(c.ap) < 0 || tr.indexOf(c.tr) < 0 || ss.indexOf(c.ss) < 0) throw new Error('Điều kiện tự đặt không hợp lệ.');
+    return { ap: c.ap, tr: c.tr, ss: c.ss, gt: String(c.gt == null ? '' : c.gt).replace(/[\u0000-\u001f]/g, ' ').slice(0, 60) };
+  });
+  const s = b.length ? JSON.stringify(b) : '';
+  if (s.length > 3000) throw new Error('Điều kiện tự đặt quá dài.');
+  return s;
+}
+
 function luuKhoanThu(token, d) {
   const p = phien_(token);
   d = d || {};
@@ -1990,12 +2008,14 @@ function luuKhoanThu(token, d) {
   const mien = dsDoiTuongThu_(d.MienGiam);
   const giamCho = dsDoiTuongThu_(d.GiamCho);
   const tlg = String(d.TyLeGiam == null ? '' : d.TyLeGiam).trim().replace(',', '.');
-  if (giamCho && !(Number(tlg) > 0 && Number(tlg) < 100)) throw new Error('Tỷ lệ giảm phải từ 1 đến 99%.');
-  const o = { Nam: nam, Ten: ten, Loai: d.Loai, CachTinh: d.CachTinh, MucThu: String(soTien_(d.MucThu, 'Mức thu')),
+  const dat5 = d.CachTinh === 'Theo hợp đồng đất 5%', dk = dat5 ? '' : dieuKienThu_(d.DieuKien), coGiam = !!giamCho || /"ap":"giam"/.test(dk);
+  if (coGiam && !(Number(tlg) > 0 && Number(tlg) < 100)) throw new Error('Tỷ lệ giảm phải từ 1 đến 99%.');
+  const o = { Nam: nam, Ten: ten, Loai: d.Loai, CachTinh: d.CachTinh, MucThu: dat5 ? '0' : String(soTien_(d.MucThu, 'Mức thu')), DieuKien: dk,
     TuoiTu: tuoi(d.TuoiTu, 'Tuổi từ'), TuoiDen: tuoi(d.TuoiDen, 'Tuổi đến (nam)'), TuoiDenNu: tuoi(d.TuoiDenNu, 'Tuổi đến (nữ)'), MienGiam: mien,
     TyLeThon: tl === '' ? '0' : String(Math.round(Number(tl) * 100) / 100), NopVe: sach_(d.NopVe).slice(0, 100), HanThu: ngayVN_(d.HanThu, 'Hạn thu'),
     GhiChu: sach_(d.GhiChu).slice(0, 500), TrangThai: d.TrangThai === 'Đã khóa' ? 'Đã khóa' : '', NgayCapNhat: bay_(), DoiTuong: doiTuong,
-    GiamCho: giamCho, TyLeGiam: giamCho ? String(Math.round(Number(tlg) * 100) / 100) : '' };
+    GiamCho: dat5 ? '' : giamCho, TyLeGiam: coGiam ? String(Math.round(Number(tlg) * 100) / 100) : '' };
+  if (dat5) o.MienGiam = '';
   return voiKhoa_(() => {
     const ss = SpreadsheetApp.openById(p.sheetId), sh = bangThu_(ss, 'KHOAN_THU');
     let r = 0;
