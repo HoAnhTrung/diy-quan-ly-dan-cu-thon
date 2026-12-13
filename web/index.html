@@ -5,6 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DIY Quản lý Dân cư Thôn</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e4f">
 <meta name="description" content="Phần mềm mã nguồn mở quản lý dân cư cấp thôn – tác giả Hồ Anh Trung (GPL-3.0)">
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -166,7 +171,8 @@ details.muc.cs{border-color:#d0bfff} details.muc.cs summary{color:#5f3dc4}
   .an-dd{display:none}th,td{padding:8px 6px;font-size:14px}}
 /* ===== Trợ lý hỏi đáp + bảng tin ===== */
 .nut-tl{position:fixed;right:18px;bottom:18px;z-index:15;border:0;border-radius:50%;width:62px;height:62px;font-size:30px;line-height:1;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b6e4f,#7048e8);box-shadow:0 6px 18px rgba(0,0,0,.28);animation:nhayTL 2.4s ease-in-out 3}
-.nut-tl:hover{transform:scale(1.06)}
+.nut-tl:hover{transform:scale(1.06)}.nut-tl{padding:0;overflow:hidden}.nut-tl img{width:100%;height:100%;display:block}
+.hd-logo{width:68px;height:68px;flex:none;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 @keyframes nhayTL{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .khung-tl{position:fixed;right:18px;bottom:18px;z-index:15;width:min(460px,calc(100vw - 36px));height:min(760px,calc(100vh - 36px));background:#f4f7f6;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.32);display:flex;flex-direction:column;overflow:hidden}
 .khung-tl-dau{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 10px 16px;background:#0b6e4f;color:#fff;font-size:17px;flex:none}
@@ -260,8 +266,8 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
   </nav>
   <main>
     <div id="daySK"></div><div id="dayTB"></div><div id="daySL"></div>
-    <div id="tab-hd" class="khung-tl an" role="dialog" aria-label="Trợ lý Trưởng thôn"><div class="khung-tl-dau"><b>🤖 Trợ lý Trưởng thôn</b><button class="nut-thoat" onclick="dongTL()" title="Thoát, thu về nút nổi" aria-label="Thoát trợ lý">✕ Thoát</button></div><div class="khung-tl-than" id="khungTLThan">
-      <div class="hd-dau"><div class="t2" id="hdChao">Đang tải…</div>
+    <div id="tab-hd" class="khung-tl an" role="dialog" aria-label="Trợ lý Trưởng thôn"><div class="khung-tl-dau"><b style="display:flex;gap:8px;align-items:center"><img src="icon.svg" alt="" style="width:30px;height:30px">Trợ lý Trưởng thôn</b><button class="nut-thoat" onclick="dongTL()" title="Thoát, thu về nút nổi" aria-label="Thoát trợ lý">✕ Thoát</button></div><div class="khung-tl-than" id="khungTLThan">
+      <div class="hd-dau"><div style="display:flex;gap:12px;align-items:center"><img class="hd-logo" src="logo-tro-ly.svg" alt="Logo Trợ lý Trưởng thôn"><div class="t2" id="hdChao">Đang tải…</div></div>
         <div class="hd-hoi"><textarea id="hdCau" rows="1" placeholder="Bác hỏi gì cứ gõ hoặc bấm 🎤 để nói…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();hoiHD()}"></textarea>
           <button class="nut-mic" title="Bấm để nói" onclick="nghe(this,$('hdCau'),hoiHD)">🎤</button><button class="nut" style="background:#fff;color:#0b6e4f" onclick="hoiHD()">➤ <span>Hỏi</span></button></div>
         <div class="hd-goiy" id="hdGoiY"></div></div>
@@ -351,7 +357,7 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
       <div class="t2" style="margin-top:6px">Nhìn xa: hộ gom thành <b>vòng số</b> (bấm để phóng to) · Nhìn gần: 🟢 Bình thường · 🔴 Nghèo · 🟠 Cận nghèo · 🟣 Chính sách · Đường <b style="color:#c92a2a">đỏ</b>: ranh giới xã, <b style="color:#e8590c">cam</b>: ranh giới xã cũ, <b style="color:#d9a400">vàng</b>: ranh giới thôn.</div>
       </div>
     </div>
-    <button id="nutTL" class="nut-tl" onclick="moTL()" title="Hỏi Trợ lý Trưởng thôn" aria-label="Mở Trợ lý Trưởng thôn">🤖</button>
+    <button id="nutTL" class="nut-tl" onclick="moTL()" title="Hỏi Trợ lý Trưởng thôn" aria-label="Mở Trợ lý Trưởng thôn"><img src="icon.svg" alt=""></button>
   </main>
 </section>
 

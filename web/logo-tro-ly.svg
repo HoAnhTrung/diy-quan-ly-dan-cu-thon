@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b6e4f"/><stop offset=".55" stop-color="#13a06f"/><stop offset="1" stop-color="#7048e8"/>
+    </linearGradient>
+    <path id="tren" d="M 58,300 A 242,242 0 1,1 542,300"/>
+    <path id="duoi" d="M 30,300 A 270,270 0 0,0 570,300"/>
+  </defs>
+  <circle cx="300" cy="300" r="298" fill="#0b6e4f"/>
+  <circle cx="300" cy="300" r="286" fill="none" stroke="#ffd43b" stroke-width="5"/>
+  <circle cx="300" cy="300" r="212" fill="none" stroke="#ffd43b" stroke-width="5"/>
+  <g font-family="'Segoe UI', Arial, 'DejaVu Sans', sans-serif" font-weight="700" fill="#fff" letter-spacing="2">
+    <text font-size="40"><textPath xlink:href="#tren" href="#tren" startOffset="50%" text-anchor="middle">TRỢ LÝ TRƯỞNG THÔN</textPath></text>
+    <text font-size="34"><textPath xlink:href="#duoi" href="#duoi" startOffset="50%" text-anchor="middle">PHẦN MỀM MÃ NGUỒN MỞ</textPath></text>
+  </g>
+  <path d="M38 300 l9 -9 l9 9 l-9 9 Z M544 300 l9 -9 l9 9 l-9 9 Z" fill="#ffd43b"/>
+  <g transform="translate(96 96) scale(.796875)">
+    <circle cx="256" cy="256" r="256" fill="url(#g)"/>
+    <path d="M256 116 L404 238 L372 238 L372 350 Q372 372 350 372 L232 372 L170 420 L182 372 L162 372 Q140 372 140 350 L140 238 L108 238 Z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M256 350 L256 246" stroke="#0b6e4f" stroke-width="12" stroke-linecap="round"/>
+    <path d="M256 306 C218 298 196 270 198 238 C232 242 254 268 256 306 Z" fill="#13a06f"/>
+    <path d="M256 282 C292 270 316 240 312 206 C278 212 258 242 256 282 Z" fill="#0b6e4f"/>
+    <path d="M398 92 L408 124 L440 134 L408 144 L398 176 L388 144 L356 134 L388 124 Z" fill="#ffd43b"/>
+  </g>
+</svg>

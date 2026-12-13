@@ -123,6 +123,7 @@ Dữ liệu không bị ảnh hưởng khi cập nhật.
 | Các nút AI báo chưa cấu hình | Điền khóa Gemini vào sheet QUAN_TRI, ô B4 |
 | Trợ lý trả lời "chưa có trong tài liệu" | Quản trị đăng nhập, bấm nút 🤖 ở góc màn hình, mục Nạp tri thức, tải lên kế hoạch, văn bản của đơn vị |
 | Muốn cho trưởng thôn tải văn bản mẫu | Khi nạp, chọn loại "Văn bản mẫu, biểu mẫu" và đánh dấu "Lưu cả file gốc". File gốc nằm trong thư mục Tai lieu Tro ly trên Drive của tài khoản quản trị (không chia sẻ ra ngoài) |
+| Muốn đổi biểu tượng phần mềm | Thay các tệp trong thư mục web: icon.svg, icon-192.png, icon-512.png, apple-touch-icon.png (biểu tượng app, nút Trợ lý) và logo-tro-ly.svg (huy hiệu trong khung Trợ lý); sửa tên trong manifest.webmanifest |
 | Đã cài bản cũ, muốn có Trợ lý | Dán Code.gs mới vào Apps Script, Triển khai > Quản lý > sửa > Phiên bản mới; đưa lại thư mục web (gồm web/lib) lên Cloudflare Pages |
 
 ---
