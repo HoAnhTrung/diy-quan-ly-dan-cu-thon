@@ -69,7 +69,7 @@ Lần đầu mở trang web sau khi kết nối máy chủ, màn hình **Thiết
 | Số điện thoại, người hỗ trợ | Hiện ở chân trang và trong thư gửi mã đăng nhập |
 | Logo | Ảnh vuông, phần mềm tự thu nhỏ |
 | Gmail quản trị | Người quản lý toàn đơn vị. Nhiều Gmail thì cách nhau dấu phẩy |
-| Khóa Gemini API | Không bắt buộc. Dùng cho các nút AI. Lấy miễn phí tại aistudio.google.com |
+| Khóa Gemini API | Không bắt buộc. Dùng cho các nút AI và Trợ lý hỏi đáp. Lấy miễn phí tại aistudio.google.com. Mẫu mặc định gemini-3.6-flash, tự chuyển mẫu khác khi mẫu cũ ngừng. Khóa miễn phí chưa dùng được nút tìm trên mạng |
 | Danh sách thôn / tổ dân phố | Mỗi dòng 1 thôn. Có thể ghi thêm khu vực sau dấu `\|`. Dán thẳng từ cột Excel được |
 | Kinh tuyến trục VN2000, tâm bản đồ | Để đổi tọa độ GPS sang VN2000. Có thể để sau |
 | Căn cứ GĐVH của tỉnh | Các văn bản của tỉnh về Gia đình văn hóa, mỗi dòng 1 văn bản. Có thể để sau |
@@ -121,6 +121,8 @@ Dữ liệu không bị ảnh hưởng khi cập nhật.
 | Sửa mã xong mà trang web không đổi | Phải triển khai **Phiên bản mới** như mục Cập nhật |
 | Mở link bị lỗi khi đăng nhập nhiều Gmail | Mở bằng tab ẩn danh, hoặc xóa đoạn `/u/0/`, `/u/1/` trong link |
 | Các nút AI báo chưa cấu hình | Điền khóa Gemini vào sheet QUAN_TRI, ô B4 |
+| Trợ lý trả lời "chưa có trong tài liệu" | Quản trị đăng nhập, vào tab Trợ lý, mục Nạp tri thức, tải lên kế hoạch, văn bản của đơn vị |
+| Đã cài bản cũ, muốn có Trợ lý | Dán Code.gs mới vào Apps Script, Triển khai > Quản lý > sửa > Phiên bản mới; đưa lại thư mục web (gồm web/lib) lên Cloudflare Pages |
 
 ---
 

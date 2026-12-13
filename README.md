@@ -22,6 +22,7 @@ Phần mềm **mã nguồn mở, miễn phí** giúp trưởng thôn, tổ dân 
 | Văn bản | Soạn văn bản thôn theo Nghị định 30/2020/NĐ-CP: báo cáo tháng/năm, báo cáo nhanh, thông báo, giấy mời, biên bản, tờ trình, điếu văn; AI viết lại; xuất Word, in |
 | Gia đình văn hóa | Bình xét theo năm: in phiếu tự chấm, nhập điểm hộ tự chấm và họp chấm, tự xét Đạt và 3 năm liền, danh sách Excel theo tổ, biên bản, đề nghị |
 | Bầu cử | Danh sách cử tri theo mẫu |
+| Trợ lý Trưởng thôn | Hỏi đáp theo tài liệu đơn vị tự nạp (PDF, Word, link, dán chữ), trả lời có ghi nguồn; hỏi bằng giọng nói; bảng tin chạy chữ. Quản trị nạp tri thức ngay trong tab Trợ lý; cần khóa Gemini của đơn vị |
 
 ## Cách hoạt động
 
