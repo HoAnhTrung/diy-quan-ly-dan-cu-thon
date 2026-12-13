@@ -156,6 +156,7 @@ h3{margin:18px 0 8px;color:var(--xanh)}
 .tb-ok{width:100%;margin-top:20px;padding:18px;border:3px solid #fff;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
 body.chiXem [onclick^="moFormHo"],body.chiXem [onclick^="moNhapAI"],body.chiXem [onclick^="moNhapFile"],body.chiXem [onclick^="moFormBD"],body.chiXem [onclick^="moFormCau"],
 body.chiXem [onclick^="luu"],body.chiXem [onclick^="xoa"],body.chiXem .ghi,body.chiXem [onclick^="xemCCCDDayDu"],body.chiXem #xmMa,body.chiXem [onclick^="layGPS"],body.chiXem [onclick^="chonTrenBanDo"]{display:none!important}
+body.khongXuat nav button[data-tab=xd],body.khongXuat [onclick^="xuat"],body.khongXuat [onclick^="moXuatFile"],body.khongXuat [onclick*="saoLuu"],body.khongXuat [onclick*="print"],body.khongXuat [onclick^="in"]{display:none!important}
 body.chiXem header .vai:after{content:" · CHỈ XEM";color:#ffe066;font-weight:800}
 details.muc{border:1.5px solid #d3e8de;border-radius:12px;padding:4px 12px 10px;margin-top:12px}
 details.muc summary{font-weight:700;cursor:pointer;padding:8px 0;color:var(--xanh)}
@@ -251,6 +252,7 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
     <div><div class="ten" id="tenThon"></div><div class="vai" id="vaiTro"></div></div>
     <select id="chonThon" class="an" onchange="doiThon(this.value)" title="Quản trị: chuyển thôn"></select>
     <button id="nutCapMa" class="an" onclick="moCapMa()" title="Cấp mã xem CCCD">🔑</button>
+    <button id="nutTK" class="an" onclick="moQLTK()" title="Quản lý tài khoản">👤</button>
     <button id="nutCauHinh" class="an" onclick="moCauHinhDV()" title="Cấu hình đơn vị">⚙️</button>
     <button id="nutTB" onclick="moDsTB()" title="Thông báo" style="position:relative">🔔<span id="demTB" class="an" style="position:absolute;top:-4px;right:-4px;background:#ffe066;color:#c92a2a;border-radius:10px;font-size:11px;padding:1px 5px;font-weight:800"></span></button>
     <button id="nutGY" onclick="moGopY()" title="Góp ý hoàn thiện phần mềm">💬</button>
@@ -451,7 +453,7 @@ function vaoUngDung(){
   $('dangNhap').classList.add('an');$('ungDung').classList.remove('an');
   $('tenThon').textContent='Thôn '+PHIEN.thon.ten;
   $('vaiTro').innerHTML=esc(PHIEN.vaiTro)+'<span class="an-dd"> · '+esc(PHIEN.email)+'</span>';
-  napChonThon();HD.ds=null;dongTL();dongBT();moTab('ho');taiLai();
+  napChonThon();lamMoiQuyen();HD.ds=null;dongTL();dongBT();moTab('ho');taiLai();
 }
 function hinhMo(){
   if(!PHIEN){$('hinhMo').style.backgroundImage='';return}
@@ -462,9 +464,9 @@ function hinhMo(){
 }
 setInterval(hinhMo,60000);
 function napChonThon(){
-  const s=$('chonThon');$('nutCapMa').classList.toggle('an',!PHIEN||PHIEN.vaiTro!=='Cấp xã');$('nutCauHinh').classList.toggle('an',!PHIEN||PHIEN.vaiTro!=='Cấp xã');$('nutTabXa').classList.toggle('an',!laCapXa());document.body.classList.toggle('chiXem',!!PHIEN&&PHIEN.vaiTro==='Cán bộ xã');
-  if(!PHIEN||(PHIEN.vaiTro!=='Cấp xã'&&PHIEN.vaiTro!=='Cán bộ xã')){s.classList.add('an');return}
-  goi('dsThonDangNhap').then(ds=>{DS_TEN_THON=ds.map(t=>t.ten);s.innerHTML='<option value="__XA">🏛 Toàn xã (tổng hợp)</option>'+ds.map(t=>`<option value="${esc(t.ma)}">${esc(t.ten)}</option>`).join('');s.value=PHIEN.thon.ma;s.classList.remove('an')}).catch(()=>{});
+  const s=$('chonThon');$('nutCapMa').classList.toggle('an',!PHIEN||PHIEN.vaiTro!=='Cấp xã');$('nutCauHinh').classList.toggle('an',!PHIEN||PHIEN.vaiTro!=='Cấp xã');$('nutTabXa').classList.toggle('an',!laCapXa());$('nutTK').classList.toggle('an',!PHIEN||PHIEN.vaiTro!=='Cấp xã');document.body.classList.toggle('chiXem',chiXemTK());document.body.classList.toggle('khongXuat',!duocXuat());
+  const cbt=!!PHIEN&&PHIEN.vaiTro==='Cán bộ thôn';if(!PHIEN||(PHIEN.vaiTro!=='Cấp xã'&&PHIEN.vaiTro!=='Cán bộ xã'&&!(cbt&&(PHIEN.diaBan||[]).length>1))){s.classList.add('an');return}
+  goi('dsThonDangNhap').then(ds=>{if(cbt)ds=ds.filter(t=>(PHIEN.diaBan||[]).indexOf(t.ma)>=0);DS_TEN_THON=ds.map(t=>t.ten);s.innerHTML=(cbt?'':'<option value="__XA">🏛 Toàn xã (tổng hợp)</option>')+ds.map(t=>`<option value="${esc(t.ma)}">${esc(t.ten)}</option>`).join('');s.value=PHIEN.thon.ma;s.classList.remove('an')}).catch(()=>{});
 }
 function doiThon(ma){
   if(ma==='__XA'){$('chonThon').value=PHIEN.thon.ma;moTab('xa');return Promise.resolve()}
@@ -1485,6 +1487,68 @@ function moBanDoXa(){const u=(window.DIY_CONFIG||{}).BAN_DO_XA;if(!u)return bao(
 
 function xuatQTNgoai(){if(!QT.dot){const d=qtDots(QT.nam);QT.dot=d[0]||''}if(!qtCuaDot().length)return bao('Chưa có danh sách tặng quà đã lưu. Vào tab 🎁 Tặng quà để lập.');xuatQT()}
 function hienNutBanDoXa(){const n=$('nutBanDoXa');if(n)n.classList.toggle('an',!(window.DIY_CONFIG||{}).BAN_DO_XA)}
+
+/* ---------- QUYỀN TÀI KHOẢN & QUẢN LÝ TÀI KHOẢN (quản trị cấp xã) ---------- */
+const QUYEN_TK={xem:'Chỉ xem',xuat:'Xem và xuất',sua:'Xem, xuất và sửa'};
+function quyenHT(){return !PHIEN?'xem':(PHIEN.quyen||(PHIEN.vaiTro==='Cán bộ xã'?'xuat':'sua'))}
+function chiXemTK(){return !!PHIEN&&quyenHT()!=='sua'}
+function duocXuat(){return !PHIEN||quyenHT()!=='xem'}
+(function(){const g=napThuVienExcel;napThuVienExcel=function(){if(!duocXuat())return Promise.reject(new Error('Tài khoản của bạn chỉ được xem, không được xuất dữ liệu.'));return g.apply(this,arguments)}})();
+function lamMoiQuyen(){if(!PHIEN||!TOKEN)return;goi('kiemTraPhien',TOKEN).then(r=>{if(!r||!r.quyen)return;const doi=r.quyen!==PHIEN.quyen||r.vaiTro!==PHIEN.vaiTro||JSON.stringify(r.diaBan||[])!==JSON.stringify(PHIEN.diaBan||[]);
+  if(!doi)return;PHIEN.quyen=r.quyen;PHIEN.vaiTro=r.vaiTro;PHIEN.diaBan=r.diaBan||[];
+  if(KHO.get('diy_phien'))KHO.set('diy_phien',JSON.stringify(PHIEN));else try{sessionStorage.setItem('diy_phien',JSON.stringify(PHIEN))}catch(e){}
+  $('vaiTro').innerHTML=esc(PHIEN.vaiTro)+'<span class="an-dd"> · '+esc(PHIEN.email)+'</span>';napChonThon()}).catch(()=>{})}
+let QLTK=null;
+function moQLTK(){cho(true);goi('dsTaiKhoan',TOKEN).then(r=>{cho(false);QLTK=r;veQLTK()}).catch(e=>{cho(false);bao(e.message)})}
+function tenDiaBan(db){if(db==='ALL')return 'Cả xã';const m={};(QLTK.thon||[]).forEach(t=>m[t.ma]=t.ten);return (db||[]).map(x=>m[x]||x).join(', ')||'(chưa chọn)'}
+function veQLTK(){const r=QLTK,the='border:1px solid #dee2e6;border-radius:10px;padding:8px 10px;margin:6px 0';
+  const dsTK=r.tk.map((k,i)=>`<div style="${the}${k.khoa?';opacity:.6':''}"><b>${esc(k.ten)}</b>${k.chucVu?' · '+esc(k.chucVu):''}${k.khoa?' <span style="color:#c92a2a;font-weight:700">· ĐÃ KHÓA</span>':''}
+    <div class="t2">${esc(k.email)} · ${esc(QUYEN_TK[k.quyen])} · ${esc(tenDiaBan(k.diaBan))} · PIN ${k.coPin?'••••••':'<b style="color:#c92a2a">chưa có</b>'}</div>
+    <div class="hang-nut" style="justify-content:flex-start;margin-top:6px"><button class="nut vien" onclick="moFormTK(${i})">✏️ Sửa</button><button class="nut vien" onclick="khoaTK(${i})">${k.khoa?'🔓 Mở khóa':'🔒 Khóa'}</button><button class="nut do" onclick="xoaTK(${i})">Xóa</button></div></div>`).join('');
+  const dsThon=r.thon.map((t,i)=>`<div style="${the}"><b>Thôn ${esc(t.ten)}</b>${t.coDL?'':' <span class="t2">(chưa tạo dữ liệu)</span>'}
+    <div class="t2">Gmail: ${t.gmails.length?esc(t.gmails.join(', ')):'<b style="color:#c92a2a">chưa có</b>'} · PIN ${t.coPin?'••••••':'<b style="color:#c92a2a">chưa có</b>'}</div>
+    <div class="hang-nut" style="justify-content:flex-start;margin-top:6px"><button class="nut vien" onclick="moFormTKThon(${i})">✏️ Sửa Gmail, PIN</button></div></div>`).join('');
+  hop(`<h2>👤 Quản lý tài khoản</h2>
+  <div class="t2">Mã PIN chỉ nhập khi tạo hoặc đổi, lưu xong không hiện lại. Khóa, xóa hay đổi quyền có hiệu lực ngay ở lần thao tác tiếp theo của người đó.</div>
+  <h3 style="margin:14px 0 4px">Cán bộ (${r.tk.length})</h3>
+  <div class="thanh"><button class="nut lam" onclick="moFormTK()">＋ Thêm tài khoản cán bộ</button></div>
+  ${dsTK||'<div class="t2">Chưa có tài khoản cán bộ nào.</div>'}
+  <h3 style="margin:16px 0 4px">Trưởng thôn (${r.thon.length} thôn)</h3>${dsThon}
+  <h3 style="margin:16px 0 4px">Quản trị cấp xã</h3><div class="t2">${esc((r.quanTri||[]).join(', '))}. Đổi Gmail, PIN quản trị trong trang QUAN_TRI của file cấu hình.</div>
+  ${r.canBoCu?`<div class="t2" style="margin-top:6px">Còn ${r.canBoCu} Gmail cán bộ xã chỉ xem khai trong trang QUAN_TRI, vẫn đăng nhập được như cũ.</div>`:''}
+  <div class="hang-nut"><button class="nut vien" onclick="dongHop()">Đóng</button></div>`)}
+function pinNgauNhien(id){const a=new Uint32Array(1);crypto.getRandomValues(a);$(id).value=String(a[0]%1000000).padStart(6,'0');$(id).type='text'}
+function oPin(id,ghiChu){return `<label>Mã PIN ${ghiChu}</label><div style="display:flex;gap:6px"><input id="${id}" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="4 đến 12 chữ số" style="flex:1">
+  <button type="button" class="nut vien" onclick="const o=$('${id}');o.type=o.type==='password'?'text':'password'" title="Hiện hoặc ẩn">👁</button><button type="button" class="nut vien" onclick="pinNgauNhien('${id}')">🎲 Tạo</button></div>`}
+function moFormTK(i){const k=i==null?{quyen:'xem',diaBan:[]}:QLTK.tk[i],all=k.diaBan==='ALL',ds=all?[]:(k.diaBan||[]);
+  hop(`<h2>${i==null?'＋ Thêm tài khoản cán bộ':'✏️ Sửa tài khoản'}</h2>
+  <div class="o2"><div><label>Gmail *</label><input id="tkEmail" type="email" value="${esc(k.email||'')}" placeholder="tenban@gmail.com"></div>
+  <div><label>Họ và tên *</label><input id="tkTen" value="${esc(k.ten||'')}"></div></div>
+  <label>Chức vụ</label><input id="tkCV" value="${esc(k.chucVu||'')}" placeholder="VD: Công chức Văn hóa – Xã hội">
+  <label>Quyền</label><div>${Object.keys(QUYEN_TK).map(q=>`<label style="display:block;font-weight:400"><input type="radio" name="tkQuyen" value="${q}" ${k.quyen===q?'checked':''}> ${QUYEN_TK[q]}</label>`).join('')}</div>
+  <label>Địa bàn</label><div><label style="display:block;font-weight:400"><input type="radio" name="tkDB" value="ALL" ${all?'checked':''} onchange="$('tkThonK').classList.add('an')"> Cả xã (xem tổng hợp toàn xã, chuyển được mọi thôn)</label>
+  <label style="display:block;font-weight:400"><input type="radio" name="tkDB" value="THON" ${all?'':'checked'} onchange="$('tkThonK').classList.remove('an')"> Chỉ các thôn được chọn</label></div>
+  <div id="tkThonK" class="${all?'an':''}" style="max-height:180px;overflow:auto;border:1px solid #dee2e6;border-radius:8px;padding:6px 10px">${QLTK.thon.filter(t=>t.coDL).map(t=>`<label style="display:block;font-weight:400"><input type="checkbox" class="tkThon" value="${esc(t.ma)}" ${ds.indexOf(t.ma)>=0?'checked':''}> ${esc(t.ten)}</label>`).join('')}</div>
+  ${oPin('tkPin',i==null?'*':'(để trống = giữ PIN cũ)')}
+  <label style="font-weight:400;margin-top:8px;display:block"><input type="checkbox" id="tkKhoa" ${k.khoa?'checked':''}> Khóa tài khoản (tạm không cho đăng nhập)</label>
+  <div class="hang-nut"><button class="nut vien" onclick="veQLTK()">Quay lại</button><button class="nut lam" onclick="luuTK(${i==null?'null':i})">Lưu</button></div>`)}
+function luuTK(i){const q=(document.querySelector('input[name=tkQuyen]:checked')||{}).value||'xem',all=((document.querySelector('input[name=tkDB]:checked')||{}).value)==='ALL';
+  const o={email:$('tkEmail').value.trim(),ten:$('tkTen').value.trim(),chucVu:$('tkCV').value.trim(),quyen:q,diaBan:all?'ALL':[...document.querySelectorAll('.tkThon:checked')].map(x=>x.value),pin:$('tkPin').value.trim(),khoa:$('tkKhoa').checked};
+  if(!o.email||!o.ten)return bao('Nhập Gmail và họ tên');if(!all&&!o.diaBan.length)return bao('Chọn ít nhất một thôn');if(i==null&&!o.pin)return bao('Nhập mã PIN');
+  if(o.pin&&!/^\d{4,12}$/.test(o.pin))return bao('Mã PIN gồm 4 đến 12 chữ số');
+  cho(true);goi('luuTaiKhoan',TOKEN,o,i==null?'':QLTK.tk[i].email).then(r=>{cho(false);QLTK=r;veQLTK();bao('Đã lưu tài khoản '+o.email)}).catch(e=>{cho(false);bao(e.message)})}
+function khoaTK(i){const k=QLTK.tk[i];const o={email:k.email,ten:k.ten,chucVu:k.chucVu,quyen:k.quyen,diaBan:k.diaBan,pin:'',khoa:!k.khoa};
+  cho(true);goi('luuTaiKhoan',TOKEN,o,k.email).then(r=>{cho(false);QLTK=r;veQLTK();bao(o.khoa?'Đã khóa '+k.email:'Đã mở khóa '+k.email)}).catch(e=>{cho(false);bao(e.message)})}
+function xoaTK(i){const k=QLTK.tk[i];if(!confirm('Xóa tài khoản '+k.ten+' ('+k.email+')? Người này sẽ không đăng nhập được nữa.'))return;
+  cho(true);goi('xoaTaiKhoan',TOKEN,k.email).then(r=>{cho(false);QLTK=r;veQLTK();bao('Đã xóa tài khoản')}).catch(e=>{cho(false);bao(e.message)})}
+function moFormTKThon(i){const t=QLTK.thon[i];
+  hop(`<h2>✏️ Trưởng thôn ${esc(t.ten)}</h2>
+  <label>Gmail trưởng thôn (nhiều Gmail cách nhau dấu phẩy)</label><input id="ttEmail" value="${esc(t.gmails.join(', '))}" placeholder="tentruongthon@gmail.com">
+  ${oPin('ttPin',t.coPin?'mới (để trống = giữ PIN cũ)':'*')}
+  <div class="t2" style="margin-top:6px">Đổi PIN thì trưởng thôn dùng PIN mới ở lần đăng nhập sau. Gỡ Gmail khỏi ô trên thì người đó mất quyền ngay.</div>
+  <div class="hang-nut"><button class="nut vien" onclick="veQLTK()">Quay lại</button><button class="nut lam" onclick="luuTKThon(${i})">Lưu</button></div>`)}
+function luuTKThon(i){const t=QLTK.thon[i],pin=$('ttPin').value.trim();if(pin&&!/^\d{4,12}$/.test(pin))return bao('Mã PIN gồm 4 đến 12 chữ số');if(!t.coPin&&!pin)return bao('Nhập mã PIN cho thôn');
+  cho(true);goi('luuTaiKhoanThon',TOKEN,t.ma,$('ttEmail').value,pin).then(r=>{cho(false);QLTK=r;veQLTK();bao('Đã lưu tài khoản thôn '+t.ten)}).catch(e=>{cho(false);bao(e.message)})}
 
 /* ---------- HỘ KHÓ KHĂN ĐỘT XUẤT (báo lên bản đồ để xã biết) ---------- */
 const MAU_KK={'Khẩn cấp':'#e03131','Cần hỗ trợ sớm':'#f08c00','Theo dõi':'#1c7ed6'};

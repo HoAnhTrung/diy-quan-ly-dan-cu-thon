@@ -238,6 +238,7 @@ function capNhatCauHinh() {
   for (let i = 1; i < dvV.length; i++) if (dvV[i][0]) dv[dvV[i][0]] = String(dvV[i][2] || '').trim();
   const cfg = { thon: thon, gmailXa: tachGmail_(qt[0][0]), pinXa: String(qt[1][0]).trim(), gmailCB: tachGmail_(qt[4][0]), pinCB: String(qt[5][0]).trim(), dv: dv };
   props.setProperty('CFG', JSON.stringify(cfg));
+  try { props.setProperty('CFG_TK', JSON.stringify(docTaiKhoan_(ss, thon))); } catch (e) { Logger.log('Tài khoản cán bộ: ' + e.message); }
   Logger.log('Đã cập nhật cấu hình.');
 }
 
@@ -324,12 +325,12 @@ function doGet(e) {
 }
 
 /* API cho giao diện trên pages.dev: POST {fn, args} → {ok, data | err} */
-const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
+const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, dsTaiKhoan: 1, luuTaiKhoan: 1, xoaTaiKhoan: 1, luuTaiKhoanThon: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
   luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1, timCCCD: 1,
   nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1, guiGopY: 1, dsGopY: 1, traLoiGopY: 1 };
 
 // Các chức năng làm thay đổi dữ liệu – cán bộ xã (chỉ xem) không được gọi
-const HAM_GHI = { luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, layNoiDungLink: 1, luuDonVi: 1, luuRanhGioi: 1, luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1,
+const HAM_GHI = { luuTaiKhoan: 1, xoaTaiKhoan: 1, luuTaiKhoanThon: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, layNoiDungLink: 1, luuDonVi: 1, luuRanhGioi: 1, luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1,
   nhapHangLoat: 1, aiNhapNhanh: 1, aiGhepCot: 1, capNhatZalo: 1, luuLinkZalo: 1, capMaXemCCCD: 1, xemCCCD: 1, luuThongBao: 1, xoaThongBao: 1, taoLinkViTri: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, duyetDangKy: 1, boSungHangLoat: 1, luuGDVH: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1 };
 
 function doPost(e) {
@@ -337,7 +338,7 @@ function doPost(e) {
     const req = JSON.parse(e.postData.contents || '{}');
     if (!API_HAM[req.fn]) throw new Error('Yêu cầu không hợp lệ.');
     const args = Array.isArray(req.args) ? req.args : [];
-    if (HAM_GHI[req.fn] && phien_(args[0]).vaiTro === 'Cán bộ xã') throw new Error('Tài khoản cán bộ xã chỉ được xem và xuất dữ liệu.');
+    if (HAM_GHI[req.fn] && phien_(args[0]).quyen !== 'sua') throw new Error('Tài khoản của bạn chỉ được xem' + ' và xuất dữ liệu, không được sửa.');
     const data = globalThis[req.fn].apply(null, args);
     return traJSON_({ ok: true, data: data });
   } catch (err) {
@@ -373,11 +374,13 @@ function guiMaXacNhan(ma, email, pin) {
   const cfg = cauHinh_(), t = cfg.thon[ma];
   if (!t || !t.sheetId) throw new Error('Thôn chưa được tạo dữ liệu.');
   const laXa = cfg.gmailXa.indexOf(email) >= 0, laTT = t.gmails.indexOf(email) >= 0, laCB = (cfg.gmailCB || []).indexOf(email) >= 0;
-  const vaiTro = (laXa && pin === cfg.pinXa) ? 'Cấp xã' : (laCB && cfg.pinCB && pin === cfg.pinCB) ? 'Cán bộ xã' : (laTT && pin === t.pin) ? 'Trưởng thôn' : '';
+  const k = tkCua_(email), laTK = !!(k && !k.khoa && k.pin && k.pin === bamPin_(email, pin) && (k.diaBan === 'ALL' || k.diaBan.indexOf(ma) >= 0));
+  const laQT = laXa && pin === cfg.pinXa;
+  const vaiTro = laQT ? 'Cấp xã' : laTK ? vaiTroTK_(k) : (laCB && cfg.pinCB && pin === cfg.pinCB) ? 'Cán bộ xã' : (laTT && khopPinThon_(t, pin)) ? 'Trưởng thôn' : '';
   const dung = !!vaiTro;
   if (!dung) { cache.put(kSai, String(sai + 1), 900); throw new Error('Gmail hoặc mã PIN không đúng với thôn ' + t.ten + '.'); }
   const otp = so6_();
-  cache.put('OTP_' + email, JSON.stringify({ otp: otp, ma: ma, vaiTro: vaiTro, lan: 0 }), 600);
+  cache.put('OTP_' + email, JSON.stringify({ otp: otp, ma: ma, vaiTro: vaiTro, tk: !laQT && laTK, lan: 0 }), 600);
   cache.put(kGui, String(daGui + 1), 3600);
   MailApp.sendEmail({
     to: email,
@@ -407,12 +410,13 @@ function xacNhanMa(email, otp, nhoMay) {
   const t = cauHinh_().thon[o.ma];
   const ngay = nhoMay ? 30 : 1;
   const token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
-  const p = { ma: o.ma, email: email, vaiTro: o.vaiTro, het: Date.now() + ngay * 86400000 };
+  const p = { ma: o.ma, email: email, vaiTro: o.vaiTro, tk: !!o.tk, het: Date.now() + ngay * 86400000 };
   const props = PropertiesService.getScriptProperties();
   donPhienHetHan_(props);
   props.setProperty('TK_' + token, JSON.stringify(p));
   ghiNhatKy_(t.sheetId, email, 'Đăng nhập', o.vaiTro);
-  return { token: token, email: email, vaiTro: o.vaiTro, thon: { ma: o.ma, ten: t.ten, dauMoi: t.dauMoi } };
+  const pq = o.tk ? tkCua_(email) : null;
+  return { token: token, email: email, vaiTro: o.vaiTro, quyen: pq ? pq.quyen : (o.vaiTro === 'Cán bộ xã' ? 'xuat' : 'sua'), diaBan: diaBanCua_(Object.assign({}, p, { quyen: '' })), thon: { ma: o.ma, ten: t.ten, dauMoi: t.dauMoi } };
 }
 
 function donPhienHetHan_(props) {
@@ -429,7 +433,7 @@ function dangXuat(token) {
 /** Quản trị cấp xã: chuyển sang thôn khác, không cần đăng nhập lại. */
 function doiThon(token, ma) {
   const p = phien_(token), cfg = cauHinh_();
-  if (p.vaiTro !== 'Cấp xã' && p.vaiTro !== 'Cán bộ xã') throw new Error('Chỉ tài khoản cấp xã được chuyển thôn.');
+  if (p.vaiTro !== 'Cấp xã' && p.vaiTro !== 'Cán bộ xã' && !(p.tk && diaBanCua_(p).indexOf(ma) >= 0)) throw new Error('Tài khoản này không được chuyển sang thôn đó.');
   const t = cfg.thon[ma];
   if (!t || !t.sheetId) throw new Error('Thôn chưa được tạo dữ liệu.');
   const props = PropertiesService.getScriptProperties();
@@ -441,7 +445,150 @@ function doiThon(token, ma) {
   return { ma: ma, ten: t.ten, dauMoi: t.dauMoi };
 }
 
-function kiemTraPhien(token) { const p = phien_(token); return { email: p.email, vaiTro: p.vaiTro, thon: { ma: p.ma, ten: p.ten } }; }
+function kiemTraPhien(token) { const p = phien_(token); return { email: p.email, vaiTro: p.vaiTro, quyen: p.quyen, diaBan: diaBanCua_(p), thon: { ma: p.ma, ten: p.ten } }; }
+
+/* ===================== TÀI KHOẢN CÁN BỘ (quản trị tạo trong app) ===================== */
+const TK_TIEU_DE = ['Gmail', 'Họ và tên', 'Chức vụ', 'Quyền (Chỉ xem / Xem và xuất / Xem, xuất và sửa)',
+  'Địa bàn (Cả xã, hoặc mã thôn cách nhau dấu phẩy)', 'Mã PIN (tự mã hóa, không xem lại được)', 'Trạng thái (Hoạt động / Khóa)', 'Cập nhật'];
+const TEN_QUYEN = { xem: 'Chỉ xem', xuat: 'Xem và xuất', sua: 'Xem, xuất và sửa' };
+function shTaiKhoan_(ss) {
+  let sh = ss.getSheetByName('TAI_KHOAN');
+  if (sh) return sh;
+  sh = ss.insertSheet('TAI_KHOAN');
+  sh.getRange('A:H').setNumberFormat('@');
+  sh.getRange(1, 1, 1, TK_TIEU_DE.length).setValues([TK_TIEU_DE]).setFontWeight('bold').setBackground('#0b6e4f').setFontColor('#fff').setWrap(true);
+  sh.setFrozenRows(1); sh.setColumnWidth(1, 240); sh.setColumnWidths(4, 3, 210);
+  return sh;
+}
+function bamPin_(khoa, pin) {
+  const props = PropertiesService.getScriptProperties();
+  let m = props.getProperty('PIN_MUOI');
+  if (!m) { m = Utilities.getUuid(); props.setProperty('PIN_MUOI', m); }
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, m + '|' + String(khoa).trim().toLowerCase() + '|' + String(pin || '').trim())
+    .slice(0, 16).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function laBam_(s) { return /^[0-9a-f]{32}$/.test(String(s || '')); }
+/** PIN thôn: quản trị đổi trong app thì lưu dạng mã hóa (h:...), PIN cũ gõ tay trong Sheet vẫn dùng được. */
+function khopPinThon_(t, pin) {
+  const tp = String(t.pin || '');
+  if (!tp || !String(pin || '').trim()) return false;
+  return tp.indexOf('h:') === 0 ? tp === 'h:' + bamPin_('thon:' + t.ma, pin) : tp === String(pin).trim();
+}
+function quyenTK_(s) { const q = String(s || '').toLowerCase(); return /sửa|sua/.test(q) ? 'sua' : /xuất|xuat/.test(q) ? 'xuat' : 'xem'; }
+function laKhoa_(s) { return /khóa|khoá|khoa/i.test(String(s || '')); }
+function diaBanTK_(s, thon) {
+  const v = String(s || '').trim();
+  if (/^(cả xã|ca xa|toàn xã|toan xa|all)$/i.test(v)) return 'ALL';
+  const ra = [];
+  v.split(/[,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean).forEach(x => {
+    const k = Object.keys(thon).find(m => m.toLowerCase() === x || String(thon[m].ten || '').trim().toLowerCase() === x);
+    if (k && ra.indexOf(k) < 0) ra.push(k);
+  });
+  return ra;
+}
+function docTaiKhoan_(ss, thon) {
+  const sh = shTaiKhoan_(ss), v = sh.getDataRange().getDisplayValues(), out = {};
+  for (let i = 1; i < v.length; i++) {
+    const e = chuanEmail_(v[i][0]);
+    if (!e) continue;
+    let pin = String(v[i][5] || '').trim();
+    if (pin && !laBam_(pin)) { pin = bamPin_(e, pin); sh.getRange(i + 1, 6).setValue(pin); } // PIN gõ tay trong Sheet → mã hóa ngay
+    out[e] = { ten: v[i][1], quyen: quyenTK_(v[i][3]), diaBan: diaBanTK_(v[i][4], thon), pin: pin, khoa: laKhoa_(v[i][6]) };
+  }
+  return out;
+}
+function tkCua_(email) {
+  if (!tkCua_.ds) { const s = PropertiesService.getScriptProperties().getProperty('CFG_TK'); tkCua_.ds = s ? JSON.parse(s) : {}; }
+  return tkCua_.ds[chuanEmail_(email)] || null;
+}
+function vaiTroTK_(k) { return k.diaBan === 'ALL' ? 'Cán bộ xã' : 'Cán bộ thôn'; }
+/** Các thôn mà phiên được vào. */
+function diaBanCua_(p) {
+  const cfg = cauHinh_(), tat = Object.keys(cfg.thon).filter(m => cfg.thon[m].sheetId);
+  if (p.tk) { const k = tkCua_(p.email); return !k ? [] : k.diaBan === 'ALL' ? tat : k.diaBan.filter(m => tat.indexOf(m) >= 0); }
+  return p.vaiTro === 'Cấp xã' || p.vaiTro === 'Cán bộ xã' ? tat : [p.ma];
+}
+function laQTX_(p) {
+  if (p.tk || p.vaiTro !== 'Cấp xã' || cauHinh_().gmailXa.indexOf(p.email) < 0) throw new Error('Chỉ quản trị cấp xã được quản lý tài khoản.');
+}
+function capNhatTK_() { tkCua_.ds = null; capNhatCauHinh(); tkCua_.ds = null; }
+
+/** Quản trị: danh sách tài khoản cán bộ, Gmail trưởng thôn (không trả mã PIN). */
+function dsTaiKhoan(token) {
+  const p = phien_(token); laQTX_(p);
+  const cfg = cauHinh_(), v = shTaiKhoan_(cfgSS_()).getDataRange().getDisplayValues(), tk = [];
+  for (let i = 1; i < v.length; i++) {
+    const e = chuanEmail_(v[i][0]);
+    if (!e) continue;
+    tk.push({ email: e, ten: v[i][1], chucVu: v[i][2], quyen: quyenTK_(v[i][3]), diaBan: diaBanTK_(v[i][4], cfg.thon),
+      coPin: !!String(v[i][5] || '').trim(), khoa: laKhoa_(v[i][6]), capNhat: v[i][7] });
+  }
+  const thon = Object.keys(cfg.thon).map(m => cfg.thon[m]).map(t => ({ ma: t.ma, ten: t.ten, dauMoi: t.dauMoi, gmails: t.gmails, coPin: !!t.pin, coDL: !!t.sheetId }));
+  return { tk: tk, thon: thon, quanTri: cfg.gmailXa, canBoCu: (cfg.gmailCB || []).length };
+}
+
+/** Quản trị: thêm hoặc sửa tài khoản cán bộ. emailCu = Gmail đang sửa (để trống khi thêm mới). */
+function luuTaiKhoan(token, o, emailCu) {
+  const p = phien_(token); laQTX_(p); o = o || {};
+  const cfg = cauHinh_(), email = chuanEmail_(o.email); emailCu = chuanEmail_(emailCu);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Gmail chưa đúng.');
+  if (cfg.gmailXa.indexOf(email) >= 0) throw new Error('Gmail này đang là quản trị cấp xã.');
+  const ten = sach_(o.ten);
+  if (!ten) throw new Error('Nhập họ và tên cán bộ.');
+  const quyen = TEN_QUYEN[o.quyen] ? o.quyen : 'xem';
+  let diaBan = o.diaBan === 'ALL' ? 'ALL' : (Array.isArray(o.diaBan) ? o.diaBan : []).filter(m => cfg.thon[m]);
+  if (diaBan !== 'ALL' && !diaBan.length) throw new Error('Chọn địa bàn: cả xã hoặc ít nhất một thôn.');
+  const pin = String(o.pin || '').trim();
+  if (pin && !/^\d{4,12}$/.test(pin)) throw new Error('Mã PIN gồm 4 đến 12 chữ số.');
+  return voiKhoa_(() => {
+    const sh = shTaiKhoan_(cfgSS_()), v = sh.getDataRange().getDisplayValues();
+    let r = 0, rTrung = 0;
+    for (let i = 1; i < v.length; i++) { const e = chuanEmail_(v[i][0]); if (emailCu && e === emailCu) r = i + 1; if (e === email) rTrung = i + 1; }
+    if (emailCu && !r) throw new Error('Không tìm thấy tài khoản cần sửa.');
+    if (rTrung && rTrung !== r) throw new Error('Gmail này đã có tài khoản.');
+    const pinCu = r ? String(v[r - 1][5] || '').trim() : '';
+    if (!pin && (!r || email !== emailCu || !pinCu)) throw new Error('Nhập mã PIN cho tài khoản.');
+    const dong = [email, ten, sach_(o.chucVu), TEN_QUYEN[quyen],
+      diaBan === 'ALL' ? 'Cả xã' : diaBan.join(', '), pin ? bamPin_(email, pin) : pinCu,
+      o.khoa ? 'Khóa' : 'Hoạt động', Utilities.formatDate(new Date(), TZ, 'HH:mm dd/MM/yyyy') + ' · ' + p.email];
+    if (r) sh.getRange(r, 1, 1, dong.length).setValues([dong]); else sh.appendRow(dong);
+    capNhatTK_();
+    ghiNhatKy_(p.sheetId, p.email, 'Quản lý tài khoản', (r ? 'Sửa ' : 'Thêm ') + email + (pin ? ' (đặt PIN mới)' : ''));
+    return dsTaiKhoan(token);
+  });
+}
+
+/** Quản trị: xóa tài khoản cán bộ (đăng xuất ngay ở lần gọi tiếp theo). */
+function xoaTaiKhoan(token, email) {
+  const p = phien_(token); laQTX_(p); email = chuanEmail_(email);
+  return voiKhoa_(() => {
+    const sh = shTaiKhoan_(cfgSS_()), v = sh.getDataRange().getDisplayValues();
+    for (let i = v.length - 1; i >= 1; i--) if (chuanEmail_(v[i][0]) === email) sh.deleteRow(i + 1);
+    capNhatTK_();
+    ghiNhatKy_(p.sheetId, p.email, 'Quản lý tài khoản', 'Xóa ' + email);
+    return dsTaiKhoan(token);
+  });
+}
+
+/** Quản trị: sửa Gmail trưởng thôn và đặt mã PIN mới cho thôn (để trống PIN = giữ nguyên). */
+function luuTaiKhoanThon(token, ma, gmails, pin) {
+  const p = phien_(token); laQTX_(p);
+  const ds = tachGmail_(gmails);
+  if (String(gmails || '').trim() && !ds.length) throw new Error('Gmail chưa đúng.');
+  pin = String(pin || '').trim();
+  if (pin && !/^\d{4,12}$/.test(pin)) throw new Error('Mã PIN gồm 4 đến 12 chữ số.');
+  return voiKhoa_(() => {
+    const sh = cfgSS_().getSheetByName('THON'), v = sh.getDataRange().getDisplayValues();
+    let r = 0;
+    for (let i = 1; i < v.length; i++) if (v[i][0] === ma) r = i + 1;
+    if (!r) throw new Error('Không có thôn này.');
+    sh.getRange(r, 4).setValue(ds.join(', '));
+    if (pin) sh.getRange(r, 5).setNumberFormat('@').setValue('h:' + bamPin_('thon:' + ma, pin));
+    capNhatTK_();
+    ghiNhatKy_(p.sheetId, p.email, 'Quản lý tài khoản', 'Trưởng thôn ' + v[r - 1][1] + (pin ? ' (đặt PIN mới)' : ''));
+    return dsTaiKhoan(token);
+  });
+}
 
 function phien_(token) {
   if (!token) throw new Error('HET_PHIEN');
@@ -453,8 +600,15 @@ function phien_(token) {
   if (p.het < Date.now()) { dangXuat(token); throw new Error('HET_PHIEN'); }
   const cfg = cauHinh_(), t = cfg.thon[p.ma];
   // Gmail đã bị gỡ khỏi file cấu hình → mất quyền ngay
+  if (p.tk) { // tài khoản cán bộ do quản trị tạo trong app: đọc quyền, địa bàn mới nhất
+    const k = tkCua_(p.email);
+    if (!k || k.khoa || !t || !t.sheetId || (k.diaBan !== 'ALL' && k.diaBan.indexOf(p.ma) < 0)) { dangXuat(token); throw new Error('HET_PHIEN'); }
+    p.vaiTro = vaiTroTK_(k); p.quyen = k.quyen; p.sheetId = t.sheetId; p.ten = t.ten;
+    return p;
+  }
   const conQuyen = p.vaiTro === 'Cấp xã' ? cfg.gmailXa.indexOf(p.email) >= 0 : p.vaiTro === 'Cán bộ xã' ? (cfg.gmailCB || []).indexOf(p.email) >= 0 : t && t.gmails.indexOf(p.email) >= 0;
   if (!t || !conQuyen) { dangXuat(token); throw new Error('HET_PHIEN'); }
+  p.quyen = p.vaiTro === 'Cán bộ xã' ? 'xuat' : 'sua';
   p.sheetId = t.sheetId; p.ten = t.ten;
   return p;
 }
