@@ -2759,7 +2759,7 @@ const DAT5_CACH='Theo hợp đồng đất 5%';
 function laDat5(k){return !!k&&(k.CachTinh===DAT5_CACH||(k.CachTinh!=='Nhập từng hộ'&&/\bdat (5|cong ich)/.test(boDau(k.Ten||''))))}
 const MUC_CACH='Theo mức (chọn ở từng hộ)',MUC_DS=['Mặt đường có tên','Hộ còn lại','Hộ kinh doanh mức 1','Hộ kinh doanh mức 2','Hộ kinh doanh mức 3','Mức khác'];
 function laMuc(k){return !!k&&k.CachTinh===MUC_CACH}
-function laTay(k){return !!k&&(laTay(k)||k.CachTinh===MUC_CACH)}
+function laTay(k){return !!k&&(k.CachTinh==='Nhập từng hộ'||k.CachTinh===MUC_CACH)}
 /* Số tiền gợi ý cho một mức: lấy theo hộ đã ghi gần nhất cùng mức */
 function mucGoiY(maKT,muc){let t=0;(TN.du&&TN.du.bt||[]).forEach(r=>{if(r.MaKT===maKT&&tnCT(r).muc===muc&&soTN(r.PhaiThu)>0)t=soTN(r.PhaiThu)});return t}
 function mucOpts(muc){return MUC_DS.map(m=>`<option ${m===muc?'selected':''}>${esc(m)}</option>`).join('')}
