@@ -2010,7 +2010,7 @@ function luuKhoanThu(token, d) {
   const tlg = String(d.TyLeGiam == null ? '' : d.TyLeGiam).trim().replace(',', '.');
   const dat5 = d.CachTinh === 'Theo hợp đồng đất 5%' || d.CachTinh === 'Theo mức (chọn ở từng hộ)', dk = dat5 ? '' : dieuKienThu_(d.DieuKien), coGiam = !!giamCho || /"ap":"giam"/.test(dk);
   if (coGiam && !(Number(tlg) > 0 && Number(tlg) < 100)) throw new Error('Tỷ lệ giảm phải từ 1 đến 99%.');
-  const o = { Nam: nam, Ten: ten, Loai: d.Loai, CachTinh: d.CachTinh, MucThu: dat5 ? '0' : String(soTien_(d.MucThu, 'Mức thu')), DieuKien: dk,
+  const o = { Nam: nam, Ten: ten, Loai: d.Loai, CachTinh: d.CachTinh, MucThu: d.CachTinh === 'Theo hợp đồng đất 5%' ? '0' : String(soTien_(d.MucThu, 'Mức thu')), DieuKien: dk,
     TuoiTu: tuoi(d.TuoiTu, 'Tuổi từ'), TuoiDen: tuoi(d.TuoiDen, 'Tuổi đến (nam)'), TuoiDenNu: tuoi(d.TuoiDenNu, 'Tuổi đến (nữ)'), MienGiam: mien,
     TyLeThon: tl === '' ? '0' : String(Math.round(Number(tl) * 100) / 100), NopVe: sach_(d.NopVe).slice(0, 100), HanThu: ngayVN_(d.HanThu, 'Hạn thu'),
     GhiChu: sach_(d.GhiChu).slice(0, 500), TrangThai: d.TrangThai === 'Đã khóa' ? 'Đã khóa' : '', NgayCapNhat: bay_(), DoiTuong: doiTuong,
