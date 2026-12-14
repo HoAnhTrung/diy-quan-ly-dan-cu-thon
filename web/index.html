@@ -1936,7 +1936,7 @@ function moNhapFile(){
 }
 function doiCheDoNhap(v){NF.cheDo=v;const m=$('fMoTa');if(m)m.innerHTML=v==='bosung'
   ?'Chọn file có tên người (hoặc tên chủ hộ) và thông tin cần bổ sung. Phần mềm <b>tự tìm người khớp tên</b> trong sổ của thôn (so họ tên không dấu, tên gần đúng, tổ, năm sinh, số nhân khẩu), rồi chỉ điền vào ô <b>đang trống</b>. Việc so khớp làm ngay trên máy, không gửi dữ liệu ra ngoài.'
-  :'Chấp nhận file .xlsx, .xls, .csv của thôn, cột đặt tên kiểu gì cũng được. Phần mềm (và AI nếu đã bật) tự nhận diện cột, anh/chị kiểm tra lại trước khi nhập.';
+  :'Chấp nhận file .xlsx, .xls, .csv của thôn, cột đặt tên kiểu gì cũng được. Phần mềm (và AI nếu đã bật) tự nhận diện cột, anh/chị kiểm tra lại trước khi nhập. Chưa có file? <a href="mau-nhap-dan-cu.xlsx" download>⬇ Tải file mẫu nhập 1 lần</a> (đủ cột, có danh sách chọn sẵn).';
   if($('fBuoc2')&&NF.rows.length&&$('fBuoc2').innerHTML)veBuoc2('Đã đổi cách nhập.')}
 let WB=null;
 function docFile(){
