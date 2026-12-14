@@ -1943,7 +1943,7 @@ function traLoiGopY(token, ma, tt, traLoi) {
 
 /* ===================== THU NỘP CÁC KHOẢN ĐÓNG GÓP ===================== */
 // Khoản thu (theo năm) → Bộ thu (mỗi hộ × khoản 1 dòng, lập ở máy, lưu ở đây) → Phiếu thu (mỗi lần thu) → Nộp về xã (trích % lại thôn).
-const THU_LOAI = ['Nghĩa vụ', 'Vận động'], THU_CACH = ['Theo hộ', 'Theo người', 'Theo hội viên', 'Nhập từng hộ', 'Theo hợp đồng đất 5%'], THU_HT = ['Tiền mặt', 'Chuyển khoản'];
+const THU_LOAI = ['Nghĩa vụ', 'Vận động'], THU_CACH = ['Theo hộ', 'Theo người', 'Theo hội viên', 'Nhập từng hộ', 'Theo hợp đồng đất 5%', 'Theo mức (chọn ở từng hộ)'], THU_HT = ['Tiền mặt', 'Chuyển khoản'];
 const THU_MIEN = ['Đã nộp tại cơ quan/đơn vị', 'Hộ nghèo', 'Hộ cận nghèo', 'Đối tượng chính sách', 'Đang đi học', 'Tạm vắng', 'Già yếu', 'Neo đơn', 'Khuyết tật', 'Hộ khác'];
 /** Danh sách đối tượng miễn/giảm: nhận cả đối tượng thôn tự thêm (tối đa 20 mục, mỗi mục 40 ký tự). */
 function dsDoiTuongThu_(s) {
@@ -2008,7 +2008,7 @@ function luuKhoanThu(token, d) {
   const mien = dsDoiTuongThu_(d.MienGiam);
   const giamCho = dsDoiTuongThu_(d.GiamCho);
   const tlg = String(d.TyLeGiam == null ? '' : d.TyLeGiam).trim().replace(',', '.');
-  const dat5 = d.CachTinh === 'Theo hợp đồng đất 5%', dk = dat5 ? '' : dieuKienThu_(d.DieuKien), coGiam = !!giamCho || /"ap":"giam"/.test(dk);
+  const dat5 = d.CachTinh === 'Theo hợp đồng đất 5%' || d.CachTinh === 'Theo mức (chọn ở từng hộ)', dk = dat5 ? '' : dieuKienThu_(d.DieuKien), coGiam = !!giamCho || /"ap":"giam"/.test(dk);
   if (coGiam && !(Number(tlg) > 0 && Number(tlg) < 100)) throw new Error('Tỷ lệ giảm phải từ 1 đến 99%.');
   const o = { Nam: nam, Ten: ten, Loai: d.Loai, CachTinh: d.CachTinh, MucThu: dat5 ? '0' : String(soTien_(d.MucThu, 'Mức thu')), DieuKien: dk,
     TuoiTu: tuoi(d.TuoiTu, 'Tuổi từ'), TuoiDen: tuoi(d.TuoiDen, 'Tuổi đến (nam)'), TuoiDenNu: tuoi(d.TuoiDenNu, 'Tuổi đến (nữ)'), MienGiam: mien,
