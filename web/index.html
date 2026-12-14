@@ -120,7 +120,7 @@ mark{background:#ffe066;color:inherit;border-radius:3px;padding:0 1px}
 @media(max-width:700px){.tim-hop{position:static}.tim-goiy{display:none}.tim-o input{font-size:17px}
 .loc-ho select{flex:1;min-width:0}#chipHo{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}#chipHo .chip{white-space:nowrap;flex:none}
 .nhom-nut{gap:6px}.nhom-nut .nut{padding:7px 10px;font-size:14px;min-height:38px}}
-.chon-cd{display:flex;gap:6px;align-items:center;font-weight:400;padding:8px 10px;border:1px solid #dfe7e3;border-radius:10px;cursor:pointer}.chon-cd input{width:auto;min-height:0}
+.chon-cd{display:flex;gap:6px;align-items:center;font-weight:400;padding:8px 10px;border:1px solid #dfe7e3;border-radius:10px;cursor:pointer}.chon-cd input{width:auto;min-height:0}.chon-cd input[type=radio],.chon-cd input[type=checkbox]{width:20px!important;height:20px;flex:0 0 20px;margin:0}
 .n-ngheo{background:#ffe3e3;color:#c92a2a}.n-can{background:#fff3bf;color:#a86b00}.n-cs{background:#e5dbff;color:#5f3dc4}
 .n-dv{background:#ffe3e3;color:#c92a2a}.n-ld{background:#c5f6fa;color:#0b7285}.n-vang{background:#fff3bf;color:#a86b00}.n-di{background:#e9ecef;color:#495057}
 /* BẢNG */
@@ -1325,7 +1325,7 @@ function soDienTich(n){return Number(n||0).toLocaleString('vi-VN',{maximumFracti
 function phanDat5(ma){const ds=datCuaHo(ma),nam=new Date().getFullYear();
   if(!ds.length)return `<h3 id="datKhoi">🌾 Đất công ích 5%</h3><label class="ghi" style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="datCk" onchange="datBatTat(this,'${esc(ma)}')" style="width:22px;min-height:22px"> Hộ có thuê, sử dụng đất 5% (tick để nhập hợp đồng)</label><div id="datMoi"></div>`;
   return `<h3 id="datKhoi">🌾 Đất công ích 5% (${ds.length} hợp đồng)</h3>`+ds.map(d=>{const t=datTinh(d,nam),kt=datKhongThu(d);return `<div class="xd-khung" style="margin-top:6px">
-   <div style="display:flex;gap:8px;align-items:center"><b>${d.SoHD?'HĐ '+esc(d.SoHD):'Hợp đồng'}</b>${d.ViTri?' · '+esc(d.ViTri):''}<span style="flex:1"></span>${kt?'<span class="nhan">Không thu tiền</span>':t.xong?'<span class="nhan" style="background:#d3f9d8;color:#2b8a3e">✅ Đã nộp xong</span>':'<span class="nhan n-can">Còn '+tien(t.conHD)+' đ</span>'}</div>
+   <div style="display:flex;gap:8px;align-items:center"><b>${d.SoHD?esc(soHDHien(d.SoHD)):'Hợp đồng'}</b>${d.ViTri?' · '+esc(d.ViTri):''}<span style="flex:1"></span>${kt?'<span class="nhan">Không thu tiền</span>':t.xong?'<span class="nhan" style="background:#d3f9d8;color:#2b8a3e">✅ Đã nộp xong</span>':'<span class="nhan n-can">Còn '+tien(t.conHD)+' đ</span>'}</div>
    <div class="t2" style="font-size:13px">${soDienTich(d.DienTich)} m² · ${esc(datGiaTxt(d))} · ${esc(d.TuNgay||'?')} – ${esc(d.DenNgay||'?')} (${t.sn} năm)${kt?'':' · '+esc(d.CachNop||'')}</div>
    ${kt?'':`<div style="font-size:14px;margin-top:2px">Giá trị hợp đồng <b>${tien(t.tong)} đ</b> · đã nộp ${tien(t.daNop)} đ${t.xong?'':` · năm ${nam} phải nộp <b>${tien(t.phaiNam)} đ</b>${t.noCu?' (gồm nợ cũ '+tien(t.noCu)+' đ)':''}, còn <b style="color:#c92a2a">${tien(t.con)} đ</b>`}</div>`}
    <div class="thanh" style="margin-top:6px;flex-wrap:wrap">${kt||t.xong?'':`<button class="nut ghi" style="background:#2f9e44" onclick="moNopDat('${esc(d.MaHD)}')">💵 Ghi nộp</button><button class="nut vien ghi" onclick="nopXongDat('${esc(d.MaHD)}')">☑ Nộp xong</button>`}
@@ -1410,7 +1410,7 @@ function veTNDat(boThu){const nam=+TN.nam,ds=(DL.dat5||[]).slice(),hoMap={};DL.h
   if(!ds.length){$('tnNoi').innerHTML=dau+'<div class="xd-khung">Chưa có hộ nào thuê đất công ích 5%. Mở một hộ, tick “Đất 5%” để nhập hợp đồng.</div>';return}
   ds.sort((a,b)=>soToHo((hoMap[a.MaHo]||{}).ToXom)-soToHo((hoMap[b.MaHo]||{}).ToXom)||String((hoMap[a.MaHo]||{}).ChuHo).localeCompare((hoMap[b.MaHo]||{}).ChuHo||'','vi'));
   let tp=0,td=0,tc=0,tdt=0;const rows=ds.map(d=>{const t=datTinh(d,nam),h=hoMap[d.MaHo]||{},kt=datKhongThu(d),nay=d.CachNop==='Nộp một lần'?Math.max(0,t.phaiNam-t.noCu):t.phaiNamNay;tp+=t.phaiNam;td+=t.trongNam;tc+=t.con;tdt+=+d.DienTich||0;
-    return `<tr><td><b class="bam" onclick="moHo('${esc(d.MaHo)}')">${esc(h.ChuHo||d.ChuHo)}</b></td><td>${esc(h.ToXom||'')}</td><td style="font-size:13px">${esc([d.SoHD?'HĐ '+d.SoHD:'',d.ViTri].filter(Boolean).join(', '))}</td><td style="text-align:right">${soDienTich(d.DienTich)}</td>
+    return `<tr><td><b class="bam" onclick="moHo('${esc(d.MaHo)}')">${esc(h.ChuHo||d.ChuHo)}</b></td><td>${esc(h.ToXom||'')}</td><td style="font-size:13px">${esc([d.SoHD?soHDHien(d.SoHD):'',d.ViTri].filter(Boolean).join(', '))}</td><td style="text-align:right">${soDienTich(d.DienTich)}</td>
     <td style="font-size:13px">${esc(datGiaTxt(d))}</td><td style="font-size:13px">${esc(d.TuNgay||'')} – ${esc(d.DenNgay||'')}${kt?'':'<br>'+esc(d.CachNop||'')}</td>
     <td style="text-align:right">${kt?'–':tien(nay)}</td><td style="text-align:right">${kt?'–':tien(t.noCu)}</td><td style="text-align:right">${kt?'–':tien(t.trongNam)}</td><td style="text-align:right;color:#c92a2a"><b>${kt?'–':tien(t.con)}</b></td><td style="font-size:13px">${esc(d.GhiChu||'')}</td>
     <td style="white-space:nowrap">${kt?'':`${t.xong?'✅':t.con?`<button class="nut ghi" style="padding:4px 8px;background:#2f9e44" onclick="moNopDat('${esc(d.MaHD)}','veTabTN()')" title="Ghi nộp">💵</button>`:''} <button class="nut vien" style="padding:4px 8px" onclick="inGiayBaoDat(['${esc(d.MaHD)}'],${nam})" title="Giấy báo thu">🧾</button> <button class="nut lam" style="padding:4px 8px" onclick="guiZaloDat('${esc(d.MaHD)}',${nam})" title="Gửi Zalo">💬</button>`}</td></tr>`}).join('');
@@ -1913,7 +1913,9 @@ function veTK(){
 const TRUONG=[['HoTen','Họ và tên *'],['NgaySinh','Ngày/năm sinh'],['NamSinhNam','Năm sinh (cột Nam)'],['NamSinhNu','Năm sinh (cột Nữ)'],
   ['GioiTinh','Giới tính'],['QuanHe','Quan hệ với chủ hộ'],['CCCD','Số CCCD'],['DienThoai','Điện thoại'],['ToXom','Tổ / Xóm'],
   ['DiaChi','Địa chỉ'],['ChuHo','Tên chủ hộ (cột riêng)'],['MaHo','Mã hộ / Số hộ / STT hộ'],['DanToc','Dân tộc'],['TonGiao','Tôn giáo'],
-  ['NgheNghiep','Nghề nghiệp'],['GhiChu','Ghi chú'],['SoNK','Số nhân khẩu của hộ (để so khớp)']];
+  ['NgheNghiep','Nghề nghiệp'],['GhiChu','Ghi chú'],['SoNK','Số nhân khẩu của hộ (để so khớp)'],
+  ['DienHo','Diện hộ (nghèo, cận nghèo…)'],['TinhTrang','Tình trạng cư trú'],['HoiDoanThe','Hội, đoàn thể tham gia'],['DangVien','Đảng viên'],
+  ['DoiTuongCS','Đối tượng chính sách'],['DangHoc','Đang học (cấp học)'],['TruongHoc','Trường đang học'],['Zalo','Zalo'],['NoiOHienTai','Nơi ở hiện tại (người đi làm, đi học xa)']];
 let NF={rows:[],cot:{},dongTD:0,nhom:'tuan_tu',ketQua:null};
 function napThuVienExcel(){
   if(window.XLSX)return Promise.resolve();
@@ -1977,8 +1979,10 @@ function doanCot(rows,td){
   const tren=j=>{const v=td>0?String(rows[td-1][j]||''):'';return /:|\d{6}/.test(v)?'':v};// dòng trên là thông tin phiếu (có dấu ":", số ĐT) → không ghép
   const tieu=(rows[td]||[]).map((x,j)=>boDau(tren(j)+' '+x).trim());
   const mau={HoTen:/ho\s*(va\s*)?ten/,NgaySinh:/ngay.*sinh|nam\s*sinh|^ns$/,GioiTinh:/gioi/,QuanHe:/quan\s*he|^qh/,CCCD:/cccd|can\s*cuoc|cmnd|dinh\s*danh/,
-    DienThoai:/dien\s*thoai|sdt|so\s*dt|^dt$/,ToXom:/(^|\s)to(\s|$)|to\s*dan|xom/,DiaChi:/dia\s*chi|noi\s*o|thuong\s*tru/,ChuHo:/chu\s*ho/,
-    MaHo:/ma\s*ho|so\s*ho|so\s*so|stt\s*ho/,SoNK:/nhan\s*khau|so\s*nguoi|so\s*thanh\s*vien/,DanToc:/dan\s*toc/,TonGiao:/ton\s*giao/,NgheNghiep:/nghe/,GhiChu:/ghi\s*chu/};
+    DienThoai:/dien\s*thoai|sdt|so\s*dt|^dt$/,ToXom:/(^|\s)to(\s|$)|to\s*dan|xom/,DiaChi:/dia\s*chi|noi\s*o(?!\s*hien)|thuong\s*tru/,ChuHo:/chu\s*ho/,
+    MaHo:/ma\s*ho|so\s*ho|so\s*so|stt\s*ho/,SoNK:/nhan\s*khau|so\s*nguoi|so\s*thanh\s*vien/,DanToc:/dan\s*toc/,TonGiao:/ton\s*giao/,NgheNghiep:/nghe(?!o)/,GhiChu:/ghi\s*chu/,
+    DienHo:/dien\s*ho(\s|$|\()|ho\s*ngheo/,TinhTrang:/tinh\s*trang|cu\s*tru/,HoiDoanThe:/(^|\s)hoi(\s|$|,)|doan\s*the|hoi\s*vien/,DangVien:/dang\s*vien/,
+    DoiTuongCS:/doi\s*tuong|chinh\s*sach|co\s*cong/,DangHoc:/dang\s*hoc|cap\s*hoc/,TruongHoc:/truong\s*(hoc|dang)|ten\s*truong/,Zalo:/zalo/,NoiOHienTai:/noi\s*o\s*hien|hien\s*o|di\s*lam\s*xa/};
   const cot={};TRUONG.forEach(t=>cot[t[0]]=-1);
   Object.keys(mau).forEach(k=>{const j=tieu.findIndex((h,jj)=>mau[k].test(h)&&!Object.values(cot).includes(jj));if(j>=0)cot[k]=j});
   // kiểu bảng tách năm sinh Nam / Nữ
@@ -2047,6 +2051,7 @@ function xemTruocNhap(){
     let dt=chuanSo(lay(r,'DienThoai'));if(dt.length===9&&dt[0]!=='0')dt='0'+dt;
     const n={HoTen:ten,NgaySinh:ns.v,GioiTinh:gioi,QuanHe:qh,CCCD:cccd,DienThoai:dt,DanToc:lay(r,'DanToc')||'Kinh',TonGiao:lay(r,'TonGiao')||'Không',
       NgheNghiep:lay(r,'NgheNghiep'),GhiChu:[lay(r,'GhiChu'),ns.loi?('NS gốc: '+lay(r,'NgaySinh')):'',qh==='Khác'&&lay(r,'QuanHe')?('QH gốc: '+lay(r,'QuanHe')):''].filter(Boolean).join('; '),_dong:so,_canh:[]};
+    themTruongNhap(n,r,lay);
     if(ns.loi)n._canh.push(ns.loi);
     if(cccd&&!/^(\d{9}|\d{12})$/.test(cccd)){n._canh.push('CCCD sai độ dài, bỏ qua số này');n.CCCD=''}
     const k=boDau(ten)+'|'+(String(n.NgaySinh).match(/\d{4}$/)||[''])[0];
@@ -2064,6 +2069,7 @@ function xemTruocNhap(){
     if(!ch&&h.ho.ChuHo)ch=h.tv.find(n=>boDau(n.HoTen)===boDau(h.ho.ChuHo));
     if(!ch){ch=h.tv[0];ch._canh.push('Hộ không ghi chủ hộ → lấy người đầu tiên làm chủ hộ')}
     ch.QuanHe='Chủ hộ';h.ho.ChuHo=ch.HoTen;h.ho.DienThoai=h.ho.DienThoai||ch.DienThoai;
+    const dh=(h.tv.find(n=>n===ch&&n._dienHo)||h.tv.find(n=>n._dienHo)||{})._dienHo;if(dh)h.ho.DienHo=dh;
   });
   NF.ketQua=dsHo;
   const tatCa=dsHo.flatMap(h=>h.tv),canh=tatCa.filter(n=>n._canh.length),daCoN=tatCa.filter(n=>n._daCo).length;
@@ -2080,6 +2086,21 @@ function xemTruocNhap(){
   <div class="hang-nut"><button class="nut" onclick="thucHienNhap()">📥 Nhập ${dsHo.length} hộ / ${tatCa.length} người</button></div>`;
   $('fBuoc3').scrollIntoView({behavior:'smooth'});
 }
+/* Các cột thêm của mẫu nhập: diện hộ, cư trú, hội, đảng viên, chính sách, đang học, Zalo */
+function khopDM(v,ds){const b=boDau(v);return (ds||[]).find(x=>boDau(x)===b)||(ds||[]).find(x=>b.length>2&&boDau(x).includes(b))||''}
+function themTruongNhap(n,r,lay){const dm=DL.danhMuc||{},tach=v=>String(v||'').split(/[,;\/+\n]/).map(x=>x.trim()).filter(Boolean),them=g=>{n.GhiChu=[n.GhiChu,g].filter(Boolean).join('; ')};
+  const dh=lay(r,'DienHo');if(dh){const b=boDau(dh);n._dienHo=khopDM(dh,dm.DienHo)||(/can\s*ngheo/.test(b)?'Hộ cận nghèo':/ngheo/.test(b)?'Hộ nghèo':/chinh\s*sach|co\s*cong/.test(b)?'Gia đình chính sách':/kho\s*khan/.test(b)?'Hộ khó khăn':'');if(!n._dienHo)them('Diện hộ: '+dh)}
+  const tt=boDau(lay(r,'TinhTrang'));if(tt)n.TinhTrang=/tam\s*tru/.test(tt)?'Tạm trú':/tam\s*vang|di\s*xa/.test(tt)?'Tạm vắng':'Thường trú';
+  const hoi=tach(lay(r,'HoiDoanThe')).map(x=>{const b=boDau(x);return khopDM(x,dm.HoiDoanThe)||(/^nd$|nong/.test(b)?'Nông dân':/^pn$|phu\s*nu/.test(b)?'Phụ nữ':/^ccb$|cuu\s*chien/.test(b)?'Cựu chiến binh':/doan|thanh\s*nien|^tn$/.test(b)?'Đoàn thanh niên':/cao\s*tuoi|^nct$/.test(b)?'Người cao tuổi':x)});
+  if(hoi.length)n.HoiDoanThe=[...new Set(hoi)].join(', ');
+  const dv=boDau(lay(r,'DangVien'));if(dv&&!/^(khong|0|no|-)$/.test(dv))n.DangVien='Có';
+  const cs=tach(lay(r,'DoiTuongCS')),csOk=[];cs.forEach(x=>{const k=khopDM(x,dm.DoiTuongCS);if(k)csOk.push(k);else if(!/^(khong|0|-)$/.test(boDau(x)))them('Chính sách: '+x)});if(csOk.length)n.DoiTuongCS=[...new Set(csOk)].join(', ');
+  const hoc=lay(r,'DangHoc');if(hoc){const b=boDau(hoc);n.DangHoc=khopDM(hoc,dm.DangHoc)||(/mam|mau\s*giao/.test(b)?'Mầm non':/tieu|cap\s*1/.test(b)?'Tiểu học':/thcs|cap\s*2/.test(b)?'THCS':/thpt|cap\s*3/.test(b)?'THPT':/dai\s*hoc|^dh$/.test(b)?'Đại học':/cao\s*dang/.test(b)?'Cao đẳng':/nghe|trung\s*cap/.test(b)?'Trung cấp, học nghề':'');if(!n.DangHoc&&!/^(khong|0|-)$/.test(b))them('Đang học: '+hoc)}
+  const tr=lay(r,'TruongHoc');if(tr)n.TruongHoc=tr;
+  const z=boDau(lay(r,'Zalo'));if(z)n.Zalo=/nhom/.test(z)?'Đã vào nhóm':/khong/.test(z)?'Không có Zalo':'Có Zalo';
+  const noi=lay(r,'NoiOHienTai');if(noi)n.NoiOHienTai=noi;
+}
+function soHDHien(x){x=String(x||'').trim();return /^(hđ|hd|hợp đồng|số)(\s|\.|:|$)/i.test(x)?x:'HĐ '+x}
 function cheSo(s){s=String(s||'');if(!s)return '';const a=Math.floor((s.length-6)/2);return s.length<=6?'••••••':s.slice(0,a)+'••••••'+s.slice(a+6)}
 async function thucHienNhap(){
   const ds=NF.ketQua.map(h=>({ho:h.ho,tv:h.tv.map(n=>{const o=Object.assign({},n);delete o._dong;delete o._canh;delete o._daCo;return o})}));
@@ -2776,8 +2797,8 @@ function mucCapNhatGia(maKT){const k=tnK(maKT);if(!k||!laMuc(k))return;const g=s
 function mucOpts(muc){return MUC_DS.map(m=>`<option ${m===muc?'selected':''}>${esc(m)}</option>`).join('')}
 function mucChon(sel,maKT,o){const t=mucGoiY(maKT,sel.value),i=$(o);if(i&&t&&!soTN(i.value))i.value=tien(t);else if(i&&t)i.value=tien(t)}
 function mucFormHo(k,ma){const r=tnBT(k.MaKT)[ma],c=r?tnCT(r):{},muc=c.muc||MUC_DS[1],t=r&&!c.bo&&(soTN(c.goc)||soTN(r.PhaiThu))?(soTN(c.goc)||soTN(r.PhaiThu)):mucGoiY(k.MaKT,muc),id=k.MaKT.replace(/\W/g,'');
-  return `<div id="mf${id}" class="xd-khung" style="margin:4px 0 8px 28px;padding:8px"><div class="o2"><div><label>Mức</label><select id="mm${id}" onchange="mucChon(this,'${k.MaKT}','mt${id}')">${mucOpts(muc)}</select></div>
-  <div><label>Số tiền phải nộp (đ)</label><input id="mt${id}" inputmode="numeric" value="${t?tien(t):''}" oninput="this.value=soTN(this.value)?tien(soTN(this.value)):''"></div></div>
+  return `<div id="mf${id}" class="xd-khung" style="margin:4px 0 8px 28px;padding:8px;grid-column:1/-1;min-width:260px"><div class="o2" style="grid-template-columns:minmax(140px,1fr) minmax(140px,1fr)"><div><label>Mức</label><select id="mm${id}" onchange="mucChon(this,'${k.MaKT}','mt${id}')">${mucOpts(muc)}</select></div>
+  <div><label>Số tiền phải nộp (đ)</label><input id="mt${id}" style="width:100%" inputmode="numeric" value="${t?tien(t):''}" oninput="this.value=soTN(this.value)?tien(soTN(this.value)):''"></div></div>
   <div class="thanh" style="margin-top:6px"><span style="flex:1"></span><button class="nut lam ghi" onclick="khLuuMuc('${k.MaKT}','${esc(ma)}')">💾 Lưu mức</button></div></div>`}
 function khLuuMuc(maKT,maHo){const k=tnK(maKT),id=maKT.replace(/\W/g,''),muc=$('mm'+id).value,t=soTN($('mt'+id).value),cu=tnBT(maKT)[maHo];
   if(!t)return bao('Nhập số tiền hộ phải nộp');const h=DL.ho.find(x=>x.MaHo===maHo)||{};
