@@ -50,6 +50,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--xanh2);b
 .nut.rong{width:100%;margin-top:16px;font-size:17px}
 .loi{color:var(--do);font-size:14px;margin-top:10px;min-height:18px}
 .tacgia{text-align:center;font-size:12px;color:var(--mo);margin-top:16px}
+/* đăng nhập kiểu app ngân hàng: 2 thẻ Trưởng thôn / Quản trị */
+#dangNhap .the-dn{border-top:6px solid var(--xanh);transition:border-color .2s}#dangNhap .the-dn.qt{border-top-color:#f08c00}
+.dn-tab{display:flex;background:#eef3f1;border-radius:16px;padding:5px;margin:2px 0 10px;gap:5px}
+.dn-tab button{flex:1;border:0;background:transparent;border-radius:12px;padding:8px 6px;font-weight:700;font-size:15px;color:#5b6b65;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;transition:all .15s}
+.dn-tab button span{font-size:24px;line-height:1}
+.dn-tab button.chon{background:#fff;color:var(--xanh);box-shadow:0 3px 10px rgba(0,0,0,.13)}
+.dn-tab #dnTabQT.chon{color:#c2410c}
+.dn-goi{font-size:13px;color:var(--mo);text-align:center;margin:0 0 2px;min-height:18px}
+.dn-o{position:relative}.dn-o .dn-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none;opacity:.8}
+.dn-o input,.dn-o select{padding-left:44px;border-radius:14px;min-height:52px;font-size:16px}
+.dn-o .dn-mat{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;padding:6px 8px}
+.dn-nut{border-radius:999px!important;min-height:54px;background:linear-gradient(90deg,#0b6e4f,#13a06f)!important;box-shadow:0 6px 16px rgba(11,110,79,.35)}
+.the-dn.qt .dn-nut{background:linear-gradient(90deg,#c2410c,#f08c00)!important;box-shadow:0 6px 16px rgba(240,140,0,.35)}
 /* KHUNG CHÍNH */
 header{background:linear-gradient(90deg,#0b6e4f,#13a06f);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 header .ten{font-weight:800;font-size:18px;line-height:1.2}
@@ -228,10 +241,15 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
     <img class="logo-dv" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b6e4f'/%3E%3Cpath d='M14 33 32 18l18 15v15H38V37H26v11H14z' fill='%23fff'/%3E%3C/svg%3E" alt="Logo" style="display:block;width:110px;height:110px;margin:0 auto 10px;border-radius:50%"><h1 id="dvTenApp">Quản lý Dân cư Thôn</h1>
     <div class="phu" id="dvTenDV"></div>
     <div id="dnB1">
-      <label>Thôn</label><select id="dnThon"><option value="">Đang tải…</option></select>
-      <label>Gmail</label><input id="dnEmail" type="email" inputmode="email" autocomplete="email" placeholder="tengmail@gmail.com">
-      <label>Mã PIN</label><input id="dnPin" type="password" inputmode="numeric" maxlength="10" placeholder="Mã PIN của thôn" autocomplete="off">
-      <button class="nut rong" id="dnNut1" onclick="guiMa()">Tiếp tục ➜</button>
+      <div class="dn-tab" role="tablist" aria-label="Chọn kiểu đăng nhập">
+        <button type="button" id="dnTabTT" class="chon" role="tab" onclick="dnChe('tt')"><span>🏠</span>Trưởng thôn</button>
+        <button type="button" id="dnTabQT" role="tab" onclick="dnChe('qt')"><span>🛡️</span>Quản trị</button>
+      </div>
+      <div class="dn-goi" id="dnGoi">Chọn thôn, nhập Gmail và mã PIN của thôn</div>
+      <div id="dnHangThon"><label>Thôn</label><div class="dn-o"><span class="dn-ic">📍</span><select id="dnThon"><option value="">Đang tải…</option></select></div></div>
+      <label>Gmail</label><div class="dn-o"><span class="dn-ic">✉️</span><input id="dnEmail" type="email" inputmode="email" autocomplete="email" placeholder="tengmail@gmail.com"></div>
+      <label>Mã PIN</label><div class="dn-o"><span class="dn-ic">🔒</span><input id="dnPin" type="password" inputmode="numeric" maxlength="10" placeholder="Mã PIN của thôn" autocomplete="off" style="padding-right:46px"><button type="button" class="dn-mat" onclick="const p=$('dnPin');p.type=p.type==='password'?'text':'password'" title="Hiện/ẩn mã PIN">👁</button></div>
+      <button class="nut rong dn-nut" id="dnNut1" onclick="guiMa()">Tiếp tục ➜</button>
     </div>
     <div id="dnB2" class="an">
       <div class="gmail" id="dnDaGui"></div>
@@ -425,18 +443,24 @@ function opts(ds,gt){return ds.map(v=>`<option ${v===gt?'selected':''}>${esc(v)}
 function veDangNhap(){
   TOKEN=null;PHIEN=null;XA=null;XD={mau:'tong'};XD_IDX=null;TN.du=null;TN.ho='';hinhMo();KHO.del('diy_phien');try{sessionStorage.removeItem('diy_phien');sessionStorage.removeItem('diy_bt_da')}catch(e){}
   $('ungDung').classList.add('an');$('dangNhap').classList.remove('an');$('dnPin').value='';$('dnOtp').value='';dnBuoc(1);
-  $('dnEmail').value=KHO.get('diy_email')||'';
+  $('dnEmail').value=KHO.get('diy_email')||'';dnChe(KHO.get('diy_che')==='qt'?'qt':'tt');
   goi('dsThonDangNhap').then(ds=>{DS_TEN_THON=ds.map(t=>t.ten);
     $('dnThon').innerHTML=ds.map(t=>`<option value="${esc(t.ma)}">${esc(t.ten)}${t.dauMoi?' ('+esc(t.dauMoi)+')':''}</option>`).join('')||'<option value="">Chưa có thôn nào được mở</option>';
     const c=KHO.get('diy_thon');if(c&&ds.some(t=>t.ma===c))$('dnThon').value=c;
   }).catch(e=>$('dnLoi').textContent=e.message);
 }
+let DN_CHE='tt';
+function dnChe(m){DN_CHE=m;KHO.set('diy_che',m);const qt=m==='qt';
+  $('dnTabTT').classList.toggle('chon',!qt);$('dnTabQT').classList.toggle('chon',qt);$('dnTabTT').setAttribute('aria-selected',!qt);$('dnTabQT').setAttribute('aria-selected',qt);
+  document.querySelector('#dangNhap .the-dn').classList.toggle('qt',qt);$('dnHangThon').classList.toggle('an',qt);
+  $('dnPin').placeholder=qt?'Mã PIN quản trị hoặc PIN cá nhân':'Mã PIN của thôn';
+  $('dnGoi').textContent=qt?'Dành cho cán bộ xã, quản trị: chỉ cần Gmail và mã PIN':'Chọn thôn, nhập Gmail và mã PIN của thôn';$('dnLoi').textContent=''}
 function dnBuoc(n){$('dnB1').classList.toggle('an',n!==1);$('dnB2').classList.toggle('an',n!==2);$('dnLoi').textContent=''}
 function guiMa(){
-  const ma=$('dnThon').value,em=$('dnEmail').value.trim(),pin=$('dnPin').value.trim();
-  if(!ma||!em||!pin){$('dnLoi').textContent='Chọn thôn, nhập Gmail và mã PIN.';return}
+  const qt=DN_CHE==='qt',ma=qt?'':$('dnThon').value,em=$('dnEmail').value.trim(),pin=$('dnPin').value.trim();
+  if((!qt&&!ma)||!em||!pin){$('dnLoi').textContent=qt?'Nhập Gmail và mã PIN.':'Chọn thôn, nhập Gmail và mã PIN.';return}
   $('dnLoi').textContent='';cho(true);
-  goi('guiMaXacNhan',ma,em,pin).then(r=>{cho(false);KHO.set('diy_email',em);KHO.set('diy_thon',ma);
+  goi('guiMaXacNhan',ma,em,pin).then(r=>{cho(false);KHO.set('diy_email',em);if(ma)KHO.set('diy_thon',ma);
     $('dnDaGui').innerHTML='📧 Đã gửi mã 6 số vào <b>'+esc(r.email)+'</b>.<br>Mở Gmail (xem cả mục Thư rác) và nhập mã, có hiệu lực 10 phút.';
     dnBuoc(2);$('dnOtp').focus()}).catch(e=>{cho(false);$('dnLoi').textContent=e.message});
 }
@@ -2350,9 +2374,118 @@ const VB_CSS=`body{font-family:'Times New Roman',serif;font-size:14pt;line-heigh
 .vb-td{text-align:center;font-weight:bold;font-size:14pt;margin-top:14pt}.vb-ve{text-align:center;font-weight:bold;font-size:14pt}`;
 function htmlVB(){const g=$('vbGiay').cloneNode(true);g.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));return g.innerHTML}
 function tenVB(){return ($('tab-gd')&&!$('tab-gd').classList.contains('an')&&VB.ten?VB.ten:(VB_MAU.find(m=>m[0]===VB.loai)||[])[2])+' - Thon '+PHIEN.thon.ten}
-function taiWord(){const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(tenVB())}</title>
-  <style>@page WordSection1{size:21cm 29.7cm;margin:2cm 1.5cm 2cm 3cm}div.WordSection1{page:WordSection1}${VB_CSS}</style></head><body><div class="WordSection1">${htmlVB()}</div></body></html>`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));a.download=boDau(tenVB()).replace(/[^a-z0-9 \-]/gi,'').replace(/\s+/g,' ')+'.doc';document.body.appendChild(a);a.click();a.remove()}
+/* ---------- XUẤT WORD .DOCX CHUẨN (tự làm, không cần thư viện ngoài) ----------
+   taoDocx(html, css, {ngang, le:[trên,phải,dưới,trái] (cm), co: cỡ chữ pt}) → Promise<Blob .docx>
+   Dựng HTML trong khung ẩn để lấy kiểu chữ thật (đậm, nghiêng, căn lề, cỡ chữ, viền bảng), rồi viết ra Office Open XML. */
+const DOCX={
+  x(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')},
+  crcT:null,
+  crc(b){let t=DOCX.crcT;if(!t){t=DOCX.crcT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}
+    let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0},
+  zip(tep){const en=new TextEncoder(),phan=[],tt=[];let off=0;
+    const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+    tep.forEach(([ten,nd])=>{const t=en.encode(ten),d=en.encode(nd),c=DOCX.crc(d);
+      const dau=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(t.length),...u16(0)]);
+      phan.push(dau,t,d);tt.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(t.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),t);
+      off+=dau.length+t.length+d.length});
+    const dl=tt.reduce((s,a)=>s+a.length,0);
+    return new Blob([...phan,...tt,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(tep.length),...u16(tep.length),...u32(dl),...u32(off),0,0])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})},
+  pt(v,co){v=String(v||'').trim();const n=parseFloat(v);if(isNaN(n))return null;
+    if(/pt$/.test(v))return n;if(/px$/.test(v))return n*0.75;if(/cm$/.test(v))return n*28.35;if(/mm$/.test(v))return n*2.835;if(/r?em$/.test(v))return n*(co||12);if(/%$/.test(v))return null;return n*0.75},
+  taoDocx(html,css,o){o=o||{};return new Promise((ok,loi)=>{try{
+    const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;visibility:hidden';document.body.appendChild(f);
+    const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+(css||'')+'</style></head><body>'+html+'</body></html>');d.close();
+    const w=f.contentWindow;let xml;try{xml=DOCX.viet(d.body,w,o)}finally{f.remove()}ok(DOCX.dong(xml,o))}catch(e){loi(e)}})},
+  viet(body,w,o){
+    const co0=o.co||14,ngang=!!o.ngang,le=(o.le||[2,1.5,2,3]).map(c=>Math.round(c*567));
+    const trangR=ngang?16838:11906,trangC=ngang?11906:16838,rongND=trangR-le[1]-le[3];
+    const cs=e=>w.getComputedStyle(e),KHOI=/^(P|DIV|H[1-6]|TABLE|UL|OL|LI|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER|CENTER|PRE|THEAD|TBODY|TR)$/;
+    const laKhoi=e=>{if(e.nodeType!==1)return false;const dp=cs(e).display||'';if(/^inline/.test(dp))return false;return KHOI.test(e.tagName)||/^(block|table|list-item|flex|grid)$/.test(dp)};
+    const tim=(e,f)=>{for(let x=e;x&&x!==body.parentNode;x=x.parentElement){const v=f(x);if(v!=null)return v}return null};
+    const coCua=e=>tim(e,x=>DOCX.pt(cs(x).fontSize,co0))||co0;
+    const dam=e=>!!tim(e,x=>{if(/^(B|STRONG|TH|H[1-6])$/.test(x.tagName))return true;const v=cs(x).fontWeight;if(v==='bold'||v==='bolder'||+v>=600)return true;if(v==='normal'||v==='lighter'||(+v&&+v<600))return x.style&&x.style.fontWeight?false:null;return null});
+    const nghieng=e=>!!tim(e,x=>/^(I|EM)$/.test(x.tagName)||cs(x).fontStyle==='italic'||null);
+    const gach=e=>!!tim(e,x=>x.tagName==='U'||/underline/.test(cs(x).textDecorationLine||cs(x).textDecoration||'')||null);
+    const canLe=e=>{const v=tim(e,x=>{const a=cs(x).textAlign;return a&&a!=='start'&&a!=='-webkit-auto'&&a!=='auto'?a:(x.tagName==='CENTER'||x.tagName==='TH'?'center':null)})||'left';
+      return {center:'center','-webkit-center':'center',right:'right',end:'right',justify:'both'}[v]||'left'};
+    const vien=(x,canh)=>{const s=cs(x),st=s['border'+canh+'Style']||s.getPropertyValue('border-'+canh.toLowerCase()+'-style');if(!st||st==='none'||st==='hidden')return null;
+      const wd=DOCX.pt(s['border'+canh+'Width']||s.getPropertyValue('border-'+canh.toLowerCase()+'-width'))||0.75;if(wd<=0)return null;
+      return `w:val="${st==='double'?'double':st==='dashed'?'dashed':st==='dotted'?'dotted':'single'}" w:sz="${Math.max(2,Math.round(wd*8))}" w:space="0" w:color="000000"`};
+    const run=(t,e,them)=>{if(!t)return'';const c=coCua(e),r=[`<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/>`];
+      if(dam(e))r.push('<w:b/><w:bCs/>');if(nghieng(e))r.push('<w:i/><w:iCs/>');if(gach(e))r.push('<w:u w:val="single"/>');
+      if(them)r.push(them);r.push(`<w:sz w:val="${Math.round(c*2)}"/><w:szCs w:val="${Math.round(c*2)}"/>`);
+      return `<w:r><w:rPr>${r.join('')}</w:rPr>`+t.split('\n').map((p,i)=>(i?'<w:br/>':'')+`<w:t xml:space="preserve">${DOCX.x(p)}</w:t>`).join('')+'</w:r>'};
+    // gom nội dung dòng (inline) thành các đoạn
+    const doan=(nuts,cha,rongCha)=>{const out=[];let cur=[];
+      const xong=()=>{let s=cur.join('');cur=[];{const k='<w:t xml:space="preserve">',i=s.indexOf(k);if(i>=0){const j=i+k.length,m=s.slice(j).match(/^\s+/);if(m)s=s.slice(0,j)+s.slice(j+m[0].length)}}{const i=s.lastIndexOf('</w:t>');if(i>0){const j=s.slice(0,i).search(/\s+$/);if(j>=0)s=s.slice(0,j)+s.slice(i)}}if(!s.replace(/<w:rPr>.*?<\/w:rPr>/g,'').replace(/<[^>]+>/g,'').trim()&&!/<w:br\/>/.test(s))return;out.push(para(cha,s,rongCha))};
+      const di=(n)=>{if(n.nodeType===3){const pre=/pre/.test(cs(n.parentElement).whiteSpace||'');let t=pre?n.nodeValue:n.nodeValue.replace(/[\s ]+/g,m=>/ /.test(m)?' ':' ');cur.push(run(t,n.parentElement));return}
+        if(n.nodeType!==1||/^(SCRIPT|STYLE|IMG)$/.test(n.tagName))return;if(cs(n).display==='none')return;
+        if(n.tagName==='BR'){cur.push('<w:r><w:br/></w:r>');return}
+        const bd=vien(n,'Top');if(bd&&/inline-block/.test(cs(n).display)&&n.textContent.trim()){cur.push(run(' \u00a0'+n.textContent.trim()+'\u00a0 ',n,`<w:bdr ${bd}/>`));return}
+        if(laKhoi(n)&&!/inline/.test(cs(n).display)){xong();out.push(...khoi(n,rongCha));return}
+        n.childNodes.forEach(di)};
+      nuts.forEach(di);xong();return out};
+    const para=(e,runs,rong)=>{const s=cs(e),p=[],c=coCua(e);
+      const vt=DOCX.pt(s.marginTop,c),vd=DOCX.pt(s.marginBottom,c);let lh=s.lineHeight,dong='';
+      if(lh&&lh!=='normal'){const n=parseFloat(lh);if(/px$|pt$/.test(lh)){const v=DOCX.pt(lh);if(v)dong=` w:line="${Math.round(v/c*240)}" w:lineRule="auto"`}else if(n>0&&n<4)dong=` w:line="${Math.round(n*240)}" w:lineRule="auto"`}
+      p.push(`<w:spacing w:before="${Math.round((vt||0)*20)}" w:after="${Math.round((vd||0)*20)}"${dong}/>`);
+      const ti=DOCX.pt(s.textIndent,c);if(ti)p.push(`<w:ind w:firstLine="${Math.round(ti*20)}"/>`);
+      p.push(`<w:jc w:val="${canLe(e)}"/>`);
+      return `<w:p><w:pPr>${p.join('')}</w:pPr>${runs}</w:p>`};
+    const khoi=(e,rong)=>{const tg=e.tagName;
+      if(tg==='TABLE')return [bang(e,rong),'<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="auto"/></w:pPr></w:p>'];
+      if(tg==='THEAD'||tg==='TBODY'||tg==='TR')return [];
+      const bt=vien(e,'Top');
+      if(bt&&!e.textContent.trim()){ // đường gạch ngang ngắn dưới quốc hiệu, tên cơ quan
+        const ws=e.style.width,pc=/%$/.test(ws)?parseFloat(ws)/100:(/%$/.test(cs(e).width)?parseFloat(cs(e).width)/100:0.35),thut=Math.round(rong*(1-pc)/2);
+        return [`<w:p><w:pPr><w:pBdr><w:top ${bt}/></w:pBdr><w:spacing w:before="40" w:after="${Math.round((DOCX.pt(cs(e).marginBottom)||4)*20)}" w:line="120" w:lineRule="auto"/><w:ind w:left="${thut}" w:right="${thut}"/></w:pPr><w:r><w:rPr><w:sz w:val="4"/></w:rPr><w:t></w:t></w:r></w:p>`]}
+      const coKhoiCon=[...e.childNodes].some(laKhoi);
+      if(!coKhoiCon&&!/^(UL|OL)$/.test(tg)){let truoc='';if(tg==='LI'){const ol=e.parentElement&&e.parentElement.tagName==='OL';truoc=ol?([...e.parentElement.children].indexOf(e)+1)+'. ':'- '}
+        const r=doan([...e.childNodes],e,rong);if(truoc&&r.length)r[0]=r[0].replace('</w:pPr>','</w:pPr>'+run(truoc,e));return r.length?r:[para(e,'',rong)]}
+      return doan([...e.childNodes],e,rong)};
+    const bang=(t,rong)=>{const rows=[...t.rows];if(!rows.length)return'';
+      // lưới cột: chiếm chỗ theo colspan/rowspan
+      const luoi=[];let socot=0;rows.forEach((tr,ri)=>{luoi[ri]=luoi[ri]||[];let c=0;[...tr.cells].forEach(td=>{while(luoi[ri][c])c++;const cs_=Math.max(1,td.colSpan||1),rs=Math.max(1,td.rowSpan||1);
+        for(let a=0;a<rs;a++){luoi[ri+a]=luoi[ri+a]||[];for(let b=0;b<cs_;b++)luoi[ri+a][c+b]=a===0&&b===0?{td,cs:cs_,rs}:(a>0&&b===0?{noi:td,cs:cs_}:{bo:1})}c+=cs_});socot=Math.max(socot,luoi[ri].length)});
+      // độ rộng cột: theo style width %, không có thì theo độ dài chữ
+      const tl=new Array(socot).fill(0),codinh=new Array(socot).fill(0);
+      luoi.slice(0,60).forEach(r=>r.forEach((o,c)=>{if(!o||!o.td||o.cs!==1)return;const ws=o.td.style.width;
+        if(/%$/.test(ws))codinh[c]=Math.max(codinh[c],parseFloat(ws));
+        const dai=Math.max(...o.td.innerText!==undefined?(o.td.innerText||o.td.textContent).split('\n').map(s=>s.trim().length):[o.td.textContent.trim().length]);tl[c]=Math.max(tl[c],Math.min(40,dai||1))}));
+      let gw;if(codinh.some(v=>v)){const con=100-codinh.reduce((a,b)=>a+b,0),thieu=codinh.filter(v=>!v).length;gw=codinh.map(v=>v||Math.max(5,con/Math.max(1,thieu)))}
+      else gw=tl.map(v=>Math.max(3,v));
+      const tong=gw.reduce((a,b)=>a+b,0);const cot=gw.map(v=>Math.max(300,Math.round(rong*v/tong)));
+      const xmlCot=cot.map(v=>`<w:gridCol w:w="${v}"/>`).join('');
+      const out=[`<w:tbl><w:tblPr><w:tblW w:w="${cot.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${t.className.match(/vb-/)?0:70}" w:type="dxa"/><w:right w:w="${t.className.match(/vb-/)?0:70}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${xmlCot}</w:tblGrid>`];
+      rows.forEach((tr,ri)=>{const dau=tr.parentElement&&tr.parentElement.tagName==='THEAD';out.push(`<w:tr><w:trPr><w:cantSplit/>${dau?'<w:tblHeader/>':''}</w:trPr>`);
+        for(let c=0;c<socot;c++){const o=luoi[ri][c];if(!o||o.bo)continue;const td=o.td||o.noi,rr=cot.slice(c,c+o.cs).reduce((a,b)=>a+b,0);
+          const tp=[`<w:tcW w:w="${rr}" w:type="dxa"/>`];if(o.cs>1)tp.push(`<w:gridSpan w:val="${o.cs}"/>`);
+          if(o.td&&o.rs>1)tp.push('<w:vMerge w:val="restart"/>');if(o.noi)tp.push('<w:vMerge/>');
+          const bd=['Top','Left','Bottom','Right'].map(k=>{const v=vien(td,k);return v?`<w:${k.toLowerCase()} ${v}/>`:`<w:${k.toLowerCase()} w:val="nil"/>`}).join('');tp.push(`<w:tcBorders>${bd}</w:tcBorders>`);
+          const bg=cs(td).backgroundColor,m=bg&&bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);if(m&&(m[4]===undefined||+m[4]>0)&&!(m[1]==255&&m[2]==255&&m[3]==255))tp.push(`<w:shd w:val="clear" w:color="auto" w:fill="${[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join('')}"/>`);
+          const va=cs(td).verticalAlign;tp.push(`<w:vAlign w:val="${va==='middle'?'center':va==='bottom'?'bottom':'top'}"/>`);
+          let nd=o.noi?['<w:p/>']:doan([...td.childNodes],td,rr-140);if(!nd.length)nd=['<w:p/>'];
+          if(o.td&&!t.className.match(/vb-/))nd=nd.map(p=>p.replace(/<w:spacing w:before="\d+" w:after="\d+"/,'<w:spacing w:before="20" w:after="20"'));
+          out.push(`<w:tc><w:tcPr>${tp.join('')}</w:tcPr>${nd.join('')}</w:tc>`)}
+        out.push('</w:tr>')});
+      out.push('</w:tbl>');return out.join('')};
+    const than=doan([...body.childNodes],body,rongND).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${than}<w:sectPr><w:pgSz w:w="${trangR}" w:h="${trangC}"${ngang?' w:orient="landscape"':''}/><w:pgMar w:top="${le[0]}" w:right="${le[1]}" w:bottom="${le[2]}" w:left="${le[3]}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`},
+  dong(docXml,o){const co=Math.round((o.co||14)*2),tieuDe=DOCX.x(o.tieuDe||'Văn bản'),nay=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+    return DOCX.zip([
+      ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'],
+      ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>'],
+      ['word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>'],
+      ['word/document.xml',docXml],
+      ['word/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="${co}"/><w:szCs w:val="${co}"/><w:lang w:val="vi-VN" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`],
+      ['word/settings.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'],
+      ['docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${tieuDe}</dc:title><dc:creator>Trợ lý Trưởng thôn</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${nay}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${nay}</dcterms:modified></cp:coreProperties>`],
+      ['docProps/app.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Tro ly Truong thon</Application></Properties>']])},
+  tai(blob,ten){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+};
+
+function taiWord(){const ten=boDau(tenVB()).replace(/[^a-z0-9 \-]/gi,'').replace(/\s+/g,' ').trim()||'van-ban';
+  bao('Đang tạo file Word…');DOCX.taoDocx(htmlVB(),VB_CSS,{co:14,le:[2,1.5,2,3],tieuDe:tenVB()}).then(b=>{DOCX.tai(b,ten+'.docx');bao('Đã tải '+ten+'.docx')}).catch(e=>bao('Không tạo được file Word: '+(e&&e.message||e)))}
 function inVB(){const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(tenVB())}</title><style>@page{size:A4;margin:2cm 1.5cm 2cm 3cm}${VB_CSS}</style></head><body>${htmlVB()}</body></html>`;
   const w=window.open('','_blank');if(!w)return bao('Trình duyệt chặn cửa sổ in – hãy cho phép cửa sổ bật lên');w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
 function aiVB(){const t=$('vbThan');if(!t)return;const nd=t.innerText.trim();if(nd.length<30)return bao('Nhập thêm nội dung trước');
@@ -2673,9 +2806,7 @@ function xuatXD(kieu){const r=locXD();if(!r.ds.length)return bao('Không có ai 
       <table class="ky"><tr><td><b>NGƯỜI LẬP</b></td><td><i>${esc(diaDanh)}, ngày ${new Date().getDate()} tháng ${new Date().getMonth()+1} năm ${new Date().getFullYear()}</i><br><b>${esc(ky)}</b></td></tr></table>`;
     const css=`body{font-family:'Times New Roman',serif;font-size:${co}}h3{text-align:center;margin:12px 0 2px}.c{text-align:center}table.dau,table.ky{width:100%}.dau td,.ky td{text-align:center;vertical-align:top;width:50%}
       table.ds{width:100%;border-collapse:collapse;margin-top:6px}.ds th,.ds td{border:1px solid #000;padding:3px 4px;vertical-align:top}.ds th{background:#eee}.ds thead{display:table-header-group}.ds tr{page-break-inside:avoid}.ky{margin-top:14px}`;
-    if(kieu==='doc'){const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>
-      @page S1{size:${ngang?'841.9pt 595.3pt;mso-page-orientation:landscape':'595.3pt 841.9pt'};margin:1.5cm 1.5cm 1.5cm 2cm}div.S1{page:S1}${css}</style></head><body><div class="S1">${than}</div></body></html>`;
-      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));a.download=tenFile+'.doc';document.body.appendChild(a);a.click();a.remove();return}
+    if(kieu==='doc'){bao('Đang tạo file Word…');DOCX.taoDocx(than,css,{ngang,co:parseFloat(co)||12,le:[1.5,1.5,1.5,2],tieuDe:td}).then(b=>{DOCX.tai(b,tenFile+'.docx');bao('Đã tải '+tenFile+'.docx')}).catch(e=>bao('Không tạo được file Word: '+(e&&e.message||e)));return}
     const w=window.open('','_blank');if(!w)return bao('Trình duyệt chặn cửa sổ in – hãy cho phép cửa sổ bật lên');
     w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(tenFile)}</title><style>@page{size:A4 ${ngang?'landscape':'portrait'};margin:1.5cm 1.2cm 1.5cm 2cm}${css}
       .nutin{position:fixed;right:10px;top:10px;padding:10px 16px;font-size:16px}@media print{.nutin{display:none}}</style></head><body><button class="nutin" onclick="window.print()">🖨 In (${ngang?'A4 ngang':'A4 dọc'})</button>${than}</body></html>`);w.document.close()

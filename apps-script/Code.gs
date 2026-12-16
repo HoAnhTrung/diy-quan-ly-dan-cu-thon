@@ -371,14 +371,21 @@ function guiMaXacNhan(ma, email, pin) {
   if (sai >= 5) throw new Error('Nhập sai quá 5 lần. Thử lại sau 15 phút.');
   const kGui = 'GUI_' + email, daGui = Number(cache.get(kGui) || 0);
   if (daGui >= 5) throw new Error('Đã gửi mã quá 5 lần trong 1 giờ. Thử lại sau.');
-  const cfg = cauHinh_(), t = cfg.thon[ma];
+  const cfg = cauHinh_(), cheQT = !ma; // để trống thôn = đăng nhập Quản trị
+  if (cheQT) { // tự chọn thôn đầu tiên mà Gmail này được quản lý
+    const dsMa = Object.keys(cfg.thon).filter(function (m) { return cfg.thon[m].sheetId; }), k0 = tkCua_(email);
+    if (cfg.gmailXa.indexOf(email) >= 0 || (cfg.gmailCB || []).indexOf(email) >= 0) ma = dsMa[0];
+    else if (k0 && !k0.khoa) ma = k0.diaBan === 'ALL' ? dsMa[0] : dsMa.filter(function (m) { return k0.diaBan.indexOf(m) >= 0; })[0];
+    if (!ma) { cache.put(kSai, String(sai + 1), 900); throw new Error('Gmail hoặc mã PIN quản trị không đúng. Nếu là Trưởng thôn, hãy chọn thẻ "Trưởng thôn".'); }
+  }
+  const t = cfg.thon[ma];
   if (!t || !t.sheetId) throw new Error('Thôn chưa được tạo dữ liệu.');
   const laXa = cfg.gmailXa.indexOf(email) >= 0, laTT = t.gmails.indexOf(email) >= 0, laCB = (cfg.gmailCB || []).indexOf(email) >= 0;
   const k = tkCua_(email), laTK = !!(k && !k.khoa && k.pin && k.pin === bamPin_(email, pin) && (k.diaBan === 'ALL' || k.diaBan.indexOf(ma) >= 0));
   const laQT = laXa && pin === cfg.pinXa;
   const vaiTro = laQT ? 'Cấp xã' : laTK ? vaiTroTK_(k) : (laCB && cfg.pinCB && pin === cfg.pinCB) ? 'Cán bộ xã' : (laTT && khopPinThon_(t, pin)) ? 'Trưởng thôn' : '';
-  const dung = !!vaiTro;
-  if (!dung) { cache.put(kSai, String(sai + 1), 900); throw new Error('Gmail hoặc mã PIN không đúng với thôn ' + t.ten + '.'); }
+  const dung = !!vaiTro && !(cheQT && vaiTro === 'Trưởng thôn');
+  if (!dung) { cache.put(kSai, String(sai + 1), 900); throw new Error(cheQT ? 'Gmail hoặc mã PIN quản trị không đúng. Nếu là Trưởng thôn, hãy chọn thẻ "Trưởng thôn".' : 'Gmail hoặc mã PIN không đúng với thôn ' + t.ten + '.'); }
   const otp = so6_();
   cache.put('OTP_' + email, JSON.stringify({ otp: otp, ma: ma, vaiTro: vaiTro, tk: !laQT && laTK, lan: 0 }), 600);
   cache.put(kGui, String(daGui + 1), 3600);
