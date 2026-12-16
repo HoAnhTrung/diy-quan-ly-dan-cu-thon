@@ -44,7 +44,7 @@ const COT = {
   NOP_DAT: ['MaND', 'MaHD', 'MaHo', 'Nam', 'SoTien', 'NgayNop', 'NguoiNop', 'NguoiThu', 'GhiChu', 'NgayTao'],
   HO_TRO: ['MaHT', 'MaHo', 'NguoiHuong', 'TenDuAn', 'NoiDung', 'CoQuan', 'GiaTri', 'TuNgay', 'DenNgay', 'GhiChu', 'NgayCapNhat'],
   GDVH: ['MaGD', 'Nam', 'MaHo', 'ChuHo', 'ToXom', 'TuCham', 'DiemHop', 'KhongXet', 'LyDo', 'KetQua', 'Dat3Nam', 'DeNghiGK', 'BieuQuyet', 'GhiChu', 'NgayCapNhat'],
-  KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong', 'GiamCho', 'TyLeGiam', 'DieuKien'],
+  KHOAN_THU: ['MaKT', 'Nam', 'Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'TrangThai', 'NgayCapNhat', 'DoiTuong', 'GiamCho', 'TyLeGiam', 'DieuKien', 'MaChung'],
   BO_THU: ['MaBT', 'MaKT', 'MaHo', 'ChuHo', 'ToXom', 'SoNguoi', 'SoMien', 'DieuChinh', 'PhaiThu', 'ChiTiet', 'GhiChu', 'Tay', 'NgayLap'],
   PHIEU_THU: ['MaPT', 'SoPhieu', 'Ngay', 'MaKT', 'TenKT', 'MaHo', 'ChuHo', 'ToXom', 'SoTien', 'HinhThuc', 'NguoiNop', 'NguoiThu', 'GhiChu', 'TrangThai', 'NgayTao', 'NguoiGhi'],
   NOP_TREN: ['MaNT', 'Ngay', 'MaKT', 'TenKT', 'SoTienThu', 'TrichThon', 'NopXa', 'NguoiNop', 'NguoiNhan', 'ChungTu', 'GhiChu', 'TrangThai', 'NgayTao'],
@@ -74,7 +74,7 @@ const TIEU_DE = {
   NOP_DAT: ['Mã', 'Mã HĐ', 'Mã hộ', 'Năm', 'Số tiền (đ)', 'Ngày nộp', 'Người nộp', 'Người thu', 'Ghi chú', 'Ngày ghi'],
   HO_TRO: ['Mã', 'Mã hộ', 'Người hưởng', 'Tên dự án, chương trình', 'Nội dung hỗ trợ', 'Cơ quan, nguồn', 'Giá trị (đ)', 'Từ ngày', 'Đến ngày', 'Ghi chú', 'Cập nhật'],
   GDVH: ['Mã', 'Năm', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Hộ tự chấm', 'Họp thôn chấm', 'Không xét', 'Lý do', 'Kết quả', 'Đạt 3 năm liền', 'Đề nghị giấy khen', 'Biểu quyết (%)', 'Ghi chú', 'Cập nhật'],
-  KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể', 'Giảm cho', 'Giảm (%)', 'Điều kiện tự đặt'],
+  KHOAN_THU: ['Mã', 'Năm', 'Tên khoản thu', 'Loại', 'Cách tính', 'Mức thu (đ)', 'Tuổi từ', 'Tuổi đến (nam)', 'Tuổi đến (nữ)', 'Miễn cho', 'Trích lại thôn (%)', 'Nộp về', 'Hạn thu', 'Ghi chú, căn cứ', 'Trạng thái', 'Cập nhật', 'Hội, đoàn thể', 'Giảm cho', 'Giảm (%)', 'Điều kiện tự đặt', 'Mã khoản chung xã'],
   BO_THU: ['Mã', 'Mã khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số người tính', 'Số người miễn', 'Điều chỉnh (đ)', 'Phải thu (đ)', 'Chi tiết', 'Ghi chú', 'Sửa tay', 'Ngày lập'],
   PHIEU_THU: ['Mã', 'Số phiếu', 'Ngày thu', 'Mã khoản thu', 'Khoản thu', 'Mã hộ', 'Chủ hộ', 'Tổ', 'Số tiền (đ)', 'Hình thức', 'Người nộp', 'Người thu', 'Ghi chú', 'Trạng thái', 'Ngày ghi', 'Tài khoản ghi'],
   NOP_TREN: ['Mã', 'Ngày nộp', 'Mã khoản thu', 'Khoản thu', 'Số đã thu (đ)', 'Trích lại thôn (đ)', 'Số nộp (đ)', 'Người nộp', 'Người nhận', 'Chứng từ', 'Ghi chú', 'Trạng thái', 'Ngày ghi'],
@@ -325,12 +325,12 @@ function doGet(e) {
 }
 
 /* API cho giao diện trên pages.dev: POST {fn, args} → {ok, data | err} */
-const API_HAM = { dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, dsTaiKhoan: 1, luuTaiKhoan: 1, xoaTaiKhoan: 1, luuTaiKhoanThon: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
+const API_HAM = { xoaHangLoatHo: 1, xoaDuLieuThon: 1, xoaKhoanChung: 1, themKhoanChung: 1, dsTaiLieu: 1, xemTaiLieu: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, hoiTroLy: 1, dsHoiDap: 1, layNoiDungLink: 1, hoiWeb: 1, taiTepTL: 1, thongTinDonVi: 1, caiDatLanDau: 1, luuDonVi: 1, luuRanhGioi: 1, layRanhGioi: 1, dsThonDangNhap: 1, dsTaiKhoan: 1, luuTaiKhoan: 1, xoaTaiKhoan: 1, luuTaiKhoanThon: 1, guiMaXacNhan: 1, xacNhanMa: 1, dangXuat: 1, kiemTraPhien: 1, doiThon: 1, capMaXemCCCD: 1, xemCCCD: 1, capNhatZalo: 1, luuLinkZalo: 1, luuThongBao: 1, xoaThongBao: 1, daXemThongBao: 1, thongKeXemTB: 1, taoLinkViTri: 1, guiViTri: 1, thongTinViTri: 1, cccdCuTri: 1, duLieuToanXa: 1, cccdToanXa: 1, layThuNop: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, ttToanXa: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, thongTinDK: 1, guiDangKy: 1, duyetDangKy: 1, boSungHangLoat: 1, kiemTraDK: 1, guiBoSungDK: 1, aiSoanVB: 1, luuGDVH: 1, layDuLieu: 1,
   luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1, timCCCD: 1,
   nhapHangLoat: 1, coAI: 1, aiGhepCot: 1, aiNhapNhanh: 1, guiGopY: 1, dsGopY: 1, traLoiGopY: 1 };
 
 // Các chức năng làm thay đổi dữ liệu – cán bộ xã (chỉ xem) không được gọi
-const HAM_GHI = { luuTaiKhoan: 1, xoaTaiKhoan: 1, luuTaiKhoanThon: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, layNoiDungLink: 1, luuDonVi: 1, luuRanhGioi: 1, luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1,
+const HAM_GHI = { xoaHangLoatHo: 1, xoaDuLieuThon: 1, xoaKhoanChung: 1, themKhoanChung: 1, luuTaiKhoan: 1, xoaTaiKhoan: 1, luuTaiKhoanThon: 1, luuTaiLieu: 1, xoaTaiLieu: 1, luuCaiDatHD: 1, aiDocTep: 1, layNoiDungLink: 1, luuDonVi: 1, luuRanhGioi: 1, luuHo: 1, luuNhanKhau: 1, xoaHo: 1, xoaNhanKhau: 1, ghiBienDong: 1, luuCauLD: 1, xoaCauLD: 1,
   nhapHangLoat: 1, aiNhapNhanh: 1, aiGhepCot: 1, capNhatZalo: 1, luuLinkZalo: 1, capMaXemCCCD: 1, xemCCCD: 1, luuThongBao: 1, xoaThongBao: 1, taoLinkViTri: 1, luuChanNuoi: 1, xoaChanNuoi: 1, luuPhu: 1, xoaPhu: 1, luuDSQua: 1, xoaDotQua: 1, baoKhoKhan: 1, capNhatKhoKhan: 1, luuThongTinThon: 1, baoSuKien: 1, goSuKien: 1, caiDatLinkDK: 1, duyetDangKy: 1, boSungHangLoat: 1, luuGDVH: 1, luuKhoanThu: 1, xoaKhoanThu: 1, lapBoThu: 1, ghiThu: 1, huyPhieuThu: 1, ghiNopTren: 1, huyNopTren: 1, luuNopNoiKhac: 1 };
 
 function doPost(e) {
@@ -1978,7 +1978,9 @@ function docThu_(ss, ten) { return ss.getSheetByName(ten) ? docBang_(ss, ten) : 
 /** Toàn bộ dữ liệu thu nộp của thôn (mọi năm, phía máy lọc theo năm). */
 function layThuNop(token) {
   const p = phien_(token), ss = SpreadsheetApp.openById(p.sheetId);
-  return { kt: docThu_(ss, 'KHOAN_THU'), bt: docThu_(ss, 'BO_THU'), pt: docThu_(ss, 'PHIEU_THU'), nt: docThu_(ss, 'NOP_TREN') };
+  let chung = [];
+  try { if (p.quyen === 'sua') dongBoChung_(ss, p); chung = docKC_().filter(t => t.TrangThai !== 'Đã bỏ').map(t => ({ MaChung: t.MaChung, Nam: t.Nam, Ten: t.Ten, ThonTao: t.TenThon })); } catch (e) {}
+  return { kt: docThu_(ss, 'KHOAN_THU'), bt: docThu_(ss, 'BO_THU'), pt: docThu_(ss, 'PHIEU_THU'), nt: docThu_(ss, 'NOP_TREN'), chung: chung, bo: boChung_(p.ma) };
 }
 
 /** Điều kiện tự đặt của khoản thu: mảng JSON [{ap,tr,ss,gt}] (ap: mien|giam|chi). */
@@ -2027,6 +2029,8 @@ function luuKhoanThu(token, d) {
     let r = 0;
     if (d.MaKT) { r = timDong_(sh, d.MaKT); if (!r) throw new Error('Không tìm thấy khoản thu.'); o.MaKT = d.MaKT; }
     else o.MaKT = maMoi_(p.ma, 'KT');
+    o.MaChung = r ? sh.getRange(r, COT.KHOAN_THU.indexOf('MaChung') + 1).getDisplayValue() : '';
+    if (!o.MaChung && o.Loai === 'Nghĩa vụ') o.MaChung = ganChung_(p, o, docKC_(), true);
     ghiDong_(sh, 'KHOAN_THU', o, r || undefined);
     ghiNhatKy_(ss, p.email, (r ? 'Sửa' : 'Thêm') + ' khoản thu', o.MaKT + ' ' + ten + ' ' + nam);
     return { kt: docBang_(ss, 'KHOAN_THU') };
@@ -2040,11 +2044,151 @@ function xoaKhoanThu(token, maKT) {
     if (docThu_(ss, 'PHIEU_THU').some(x => x.MaKT === maKT && x.TrangThai !== 'Đã hủy')) throw new Error('Khoản này đã có phiếu thu, không xóa được. Có thể khóa khoản thu.');
     const sh = bangThu_(ss, 'KHOAN_THU'), r = timDong_(sh, maKT);
     if (!r) throw new Error('Không tìm thấy khoản thu.');
-    const ten = sh.getRange(r, 3).getDisplayValue();
+    const ten = sh.getRange(r, 3).getDisplayValue(), mc = String(sh.getRange(r, COT.KHOAN_THU.indexOf('MaChung') + 1).getDisplayValue() || '').replace(/\+$/, '');
     sh.deleteRow(r);
+    if (mc) { const bo = boChung_(p.ma); if (bo.indexOf(mc) < 0) { bo.push(mc); ghiBoChung_(p.ma, bo); } }
     xoaDongTheo_(ss, 'BO_THU', 1, maKT);
     ghiNhatKy_(ss, p.email, 'Xóa khoản thu', maKT + ' ' + ten);
     return { kt: docBang_(ss, 'KHOAN_THU'), bt: docThu_(ss, 'BO_THU') };
+  });
+}
+
+/* ===== KHOẢN NGHĨA VỤ DÙNG CHUNG CẢ XÃ =====
+   Thôn nào tạo khoản "Nghĩa vụ" thì khoản đó được đưa vào danh sách chung (Sheet cấu hình, trang KHOAN_CHUNG)
+   và tự chép sang các thôn khác khi mở Thu nộp. Mỗi thôn sửa riêng mức thu, % trích lại; xóa ở thôn nào thì thôn đó thôi. */
+const KC_TRUONG = ['Ten', 'Loai', 'CachTinh', 'MucThu', 'TuoiTu', 'TuoiDen', 'TuoiDenNu', 'MienGiam', 'TyLeThon', 'NopVe', 'HanThu', 'GhiChu', 'DoiTuong', 'GiamCho', 'TyLeGiam', 'DieuKien'];
+const KC_TD = ['Mã khoản chung', 'Năm', 'Tên khoản thu', 'Nội dung (JSON)', 'Mã thôn tạo', 'Thôn tạo', 'Người tạo', 'Ngày tạo', 'Trạng thái'];
+function bangKC_() { return bangCfg_('KHOAN_CHUNG', KC_TD); }
+function docKC_() {
+  const sh = bangKC_(); if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, KC_TD.length).getDisplayValues().filter(r => r[0])
+    .map(r => ({ MaChung: r[0], Nam: r[1], Ten: r[2], DuLieu: r[3], MaThon: r[4], TenThon: r[5], NguoiTao: r[6], NgayTao: r[7], TrangThai: r[8] }));
+}
+function khoaKT_(nam, ten) { return String(nam) + '|' + khongDau_(String(ten || '').replace(/^'/, '')).replace(/[^a-z0-9]+/g, ' ').trim(); }
+function boChung_(ma) { try { const a = JSON.parse(PropertiesService.getScriptProperties().getProperty('KTBO_' + ma) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function ghiBoChung_(ma, a) { PropertiesService.getScriptProperties().setProperty('KTBO_' + ma, JSON.stringify(a.slice(-300))); }
+function namNay_() { return +Utilities.formatDate(new Date(), TZ, 'yyyy'); }
+/** Gắn khoản nghĩa vụ của thôn vào danh sách chung (tạo mới nếu chưa có). moi: người dùng vừa tự thêm. */
+function ganChung_(p, k, ds, moi) {
+  if (+k.Nam < namNay_()) return '';
+  const khoa = khoaKT_(k.Nam, k.Ten), cung = ds.filter(t => khoaKT_(t.Nam, t.Ten) === khoa);
+  const con = cung.find(t => t.TrangThai !== 'Đã bỏ');
+  if (con) { if (moi) { const bo = boChung_(p.ma), i = bo.indexOf(con.MaChung); if (i >= 0) { bo.splice(i, 1); ghiBoChung_(p.ma, bo); } } return con.MaChung; }
+  if (cung.length && !moi) return ''; // quản trị đã bỏ khoản này khỏi danh sách chung
+  const du = {}; KC_TRUONG.forEach(c => du[c] = k[c] == null ? '' : String(k[c]));
+  const t = { MaChung: 'KC' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), Nam: String(k.Nam), Ten: String(k.Ten), DuLieu: JSON.stringify(du), MaThon: p.ma, TenThon: p.ten || p.ma, NguoiTao: p.email, NgayTao: bay_(), TrangThai: '' };
+  const sh = bangKC_(); sh.appendRow(KC_TD.map((x, i) => [t.MaChung, t.Nam, t.Ten, t.DuLieu, t.MaThon, t.TenThon, t.NguoiTao, t.NgayTao, t.TrangThai][i]));
+  ds.push(t);
+  return t.MaChung;
+}
+function chepChung_(ss, p, t) {
+  let du = {}; try { du = JSON.parse(t.DuLieu || '{}'); } catch (e) {}
+  const o = {}; COT.KHOAN_THU.forEach(c => o[c] = '');
+  KC_TRUONG.forEach(c => o[c] = du[c] == null ? '' : String(du[c]));
+  Object.assign(o, { MaKT: maMoi_(p.ma, 'KT'), Nam: t.Nam, Ten: o.Ten || t.Ten, TrangThai: '', NgayCapNhat: bay_(), MaChung: t.MaChung + '+' });
+  ghiDong_(bangThu_(ss, 'KHOAN_THU'), 'KHOAN_THU', o);
+  return o;
+}
+/** Đồng bộ khoản chung khi thôn mở Thu nộp. */
+function dongBoChung_(ss, p) {
+  return voiKhoa_(() => {
+    const sh = bangThu_(ss, 'KHOAN_THU'), kt = docBang_(ss, 'KHOAN_THU'), ds = docKC_(), bo = boChung_(p.ma), nn = namNay_();
+    const iMC = COT.KHOAN_THU.indexOf('MaChung') + 1;
+    // 1) khoản nghĩa vụ của thôn chưa gắn → gắn vào danh sách chung (công bố cho các thôn)
+    kt.forEach(k => { if (k.MaChung || k.Loai !== 'Nghĩa vụ' || +k.Nam < nn) return;
+      const mc = ganChung_(p, k, ds, false); if (!mc) return;
+      const r = timDong_(sh, k.MaKT); if (r) { sh.getRange(r, iMC).setValue(mc); k.MaChung = mc; } });
+    const daCo = {}, khoaCo = {};
+    kt.forEach(k => { if (k.MaChung) daCo[k.MaChung.replace(/\+$/, '')] = 1; khoaCo[khoaKT_(k.Nam, k.Ten)] = 1; });
+    // 2) khoản chung thôn chưa có, chưa từng xóa → chép sang
+    ds.forEach(t => { if (t.TrangThai === 'Đã bỏ' || +t.Nam < nn || daCo[t.MaChung] || bo.indexOf(t.MaChung) >= 0 || khoaCo[khoaKT_(t.Nam, t.Ten)]) return;
+      chepChung_(ss, p, t); daCo[t.MaChung] = 1; });
+    // 3) quản trị đã bỏ khoản chung → bản chép tự động chưa dùng (chưa lập bộ thu, chưa thu) thì bỏ luôn
+    const boTT = {}; ds.forEach(t => { if (t.TrangThai === 'Đã bỏ') boTT[t.MaChung] = 1; });
+    const xoa = kt.filter(k => /\+$/.test(k.MaChung) && boTT[k.MaChung.replace(/\+$/, '')]);
+    if (xoa.length) {
+      const dung = {}; docThu_(ss, 'BO_THU').forEach(x => dung[x.MaKT] = 1); docThu_(ss, 'PHIEU_THU').forEach(x => { if (x.TrangThai !== 'Đã hủy') dung[x.MaKT] = 1; });
+      xoa.filter(k => !dung[k.MaKT]).forEach(k => { const r = timDong_(sh, k.MaKT); if (r) sh.deleteRow(r); });
+    }
+  });
+}
+/** Thôn thêm lại một khoản chung đã xóa trước đó. */
+function themKhoanChung(token, maChung) {
+  const p = phien_(token);
+  return voiKhoa_(() => {
+    const t = docKC_().find(x => x.MaChung === maChung && x.TrangThai !== 'Đã bỏ');
+    if (!t) throw new Error('Không tìm thấy khoản chung.');
+    const ss = SpreadsheetApp.openById(p.sheetId);
+    if (docThu_(ss, 'KHOAN_THU').some(k => String(k.MaChung).replace(/\+$/, '') === maChung || khoaKT_(k.Nam, k.Ten) === khoaKT_(t.Nam, t.Ten))) throw new Error('Thôn đã có khoản này.');
+    const bo = boChung_(p.ma).filter(x => x !== maChung); ghiBoChung_(p.ma, bo);
+    chepChung_(ss, p, t);
+    ghiNhatKy_(ss, p.email, 'Thêm khoản chung', t.Ten + ' ' + t.Nam);
+    return { kt: docBang_(ss, 'KHOAN_THU'), bo: bo };
+  });
+}
+/** Quản trị bỏ một khoản khỏi danh sách chung. Thôn đã lập bộ thu, đã thu thì giữ; thôn chưa dùng thì tự bỏ. */
+function xoaKhoanChung(token, maChung) {
+  const p = phien_(token); laQTXa_(p);
+  return voiKhoa_(() => {
+    const sh = bangKC_(), r = timDong_(sh, maChung);
+    if (!r) throw new Error('Không tìm thấy khoản chung.');
+    sh.getRange(r, KC_TD.length).setValue('Đã bỏ');
+    ghiNhatKy_(p.sheetId, p.email, 'Bỏ khoản chung xã', maChung + ' ' + sh.getRange(r, 3).getDisplayValue());
+    return docKC_().filter(t => t.TrangThai !== 'Đã bỏ').map(t => ({ MaChung: t.MaChung, Nam: t.Nam, Ten: t.Ten, ThonTao: t.TenThon }));
+  });
+}
+
+/* ===== QUẢN TRỊ: XÓA HÀNG LOẠT HỘ, XÓA TOÀN BỘ DỮ LIỆU MỘT THÔN ===== */
+function laQTXa_(p) { if (p.vaiTro !== 'Cấp xã' && p.vaiTro !== 'Cán bộ xã') throw new Error('Chỉ quản trị cấp xã được làm việc này.'); }
+/** Xóa mọi dòng mà cột (0-based) có giá trị nằm trong tập. */
+function xoaDongTrong_(ss, ten, cot, tap) {
+  const sh = ss.getSheetByName(ten);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  const n = sh.getLastColumn(), v = sh.getRange(2, 1, sh.getLastRow() - 1, n).getValues();
+  const giu = v.filter(r => !tap[String(r[cot])]);
+  if (giu.length === v.length) return 0;
+  sh.getRange(2, 1, v.length, n).clearContent();
+  if (giu.length) sh.getRange(2, 1, giu.length, n).setValues(giu);
+  return v.length - giu.length;
+}
+/** Xóa nhiều hộ cùng lúc, kèm nhân khẩu và các bản ghi theo hộ (giữ phiếu thu, tiền nộp đã ghi). */
+function xoaHangLoatHo(token, ds) {
+  const p = phien_(token); laQTXa_(p);
+  if (!Array.isArray(ds) || !ds.length) throw new Error('Chưa chọn hộ nào.');
+  if (ds.length > 5000) throw new Error('Quá nhiều hộ.');
+  const tap = {}; ds.forEach(m => { if (m) tap[String(m)] = 1; });
+  return voiKhoa_(() => {
+    const tenBK = saoLuuTruoc_(p.sheetId, 'Truoc khi xoa hang loat', p.ten);
+    const ss = SpreadsheetApp.openById(p.sheetId);
+    const soHo = xoaDongTrong_(ss, 'HO_GIA_DINH', 0, tap), soNK = xoaDongTrong_(ss, 'NHAN_KHAU', 1, tap);
+    [['BO_THU', 2], ['CHAN_NUOI', 1], ['DAT_5', 1], ['HO_TRO', 1], ['QUA_TANG', 3], ['GDVH', 2]].forEach(x => xoaDongTrong_(ss, x[0], x[1], tap));
+    ghiNhatKy_(ss, p.email, 'Xóa hàng loạt (quản trị)', soHo + ' hộ, ' + soNK + ' nhân khẩu');
+    return { soHo: soHo, soNK: soNK, tenBK: tenBK };
+  });
+}
+/** Chép cả sổ của thôn vào thư mục Backup trước khi xóa; trả về tên bản sao. */
+function saoLuuTruoc_(sheetId, nhan, ten) {
+  const goc = layThuMuc_(), it = goc.getFoldersByName('Backup'), bk = it.hasNext() ? it.next() : goc.createFolder('Backup');
+  const tenBK = nhan + ' ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH.mm') + ' - ' + ten;
+  DriveApp.getFileById(sheetId).makeCopy(tenBK, bk);
+  return tenBK;
+}
+const BANG_THON_XOA = ['HO_GIA_DINH', 'NHAN_KHAU', 'BIEN_DONG', 'CAU_LAO_DONG', 'CHAN_NUOI', 'GDVH', 'QUA_TANG', 'DAT_5', 'NOP_DAT', 'HO_TRO', 'KHOAN_THU', 'BO_THU', 'PHIEU_THU', 'NOP_TREN'];
+/** Xóa sạch dữ liệu một thôn (chỉ quản trị cấp xã). Sao lưu cả file vào thư mục Backup trước khi xóa. */
+function xoaDuLieuThon(token, ma, tenGo) {
+  const p = phien_(token);
+  if (p.tk || p.vaiTro !== 'Cấp xã') throw new Error('Chỉ quản trị cấp xã được xóa dữ liệu của cả thôn.');
+  const t = cauHinh_().thon[ma];
+  if (!t || !t.sheetId) throw new Error('Không tìm thấy thôn.');
+  if (khoaKT_('', tenGo) !== khoaKT_('', t.ten)) throw new Error('Gõ đúng tên thôn “' + t.ten + '” để xác nhận.');
+  return voiKhoa_(() => {
+    const tenBK = saoLuuTruoc_(t.sheetId, 'Truoc khi xoa', t.ten);
+    const ss = SpreadsheetApp.openById(t.sheetId), dem = {};
+    BANG_THON_XOA.forEach(ten => { const sh = ss.getSheetByName(ten);
+      if (sh && sh.getLastRow() > 1) { dem[ten] = sh.getLastRow() - 1; sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent(); } });
+    PropertiesService.getScriptProperties().deleteProperty('KTBO_' + ma);
+    ghiNhatKy_(ss, p.email, 'Xóa toàn bộ dữ liệu thôn (quản trị)', 'Bản sao lưu: ' + tenBK);
+    return { tenBK: tenBK, soHo: dem.HO_GIA_DINH || 0, soNK: dem.NHAN_KHAU || 0 };
   });
 }
 

@@ -72,6 +72,9 @@ body.qtv header{background:linear-gradient(90deg,#7c2d12,#c2410c 55%,#f08c00)}
 .huy-qt{display:inline-block;background:#fff;color:#c2410c;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;margin-right:4px}
 body.qtv nav #nutTabXa{order:-1}
 .qt-bang{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:0 0 12px}
+.ho-chon{outline:3px solid #e03131;background:#fff5f5}.ho-chon .t1::before{content:'☑ ';color:#e03131}
+body:not(.qtv) .qt-chi{display:none!important}
+.thanh-chon{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff5f5;border:1px solid #ffc9c9;border-radius:12px;padding:8px 10px;margin:6px 0;position:sticky;top:0;z-index:5}
 .qt-o{border:0;border-radius:14px;padding:12px;background:#fff4e6;color:#7c2d12;font-weight:700;cursor:pointer;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:3px;min-height:64px}
 .qt-o span{font-weight:400;font-size:12px;color:#9a3412}.qt-o:hover{background:#ffe8cc}
 .qt-o select{margin-top:4px;min-height:36px;padding:4px 8px;font-size:14px}
@@ -328,11 +331,13 @@ nav button[data-tab=hd].chon{background:linear-gradient(135deg,#0b6e4f,#7048e8)}
         <button class="nut lam ghi" onclick="moNhapFile()">📥 Nhập / bổ sung từ Excel</button>
         <button class="nut tim ghi" onclick="moNhapAI()">✨ Nhập nhanh AI</button>
         <button class="nut do ghi" id="nutDK" onclick="moDanTuKhai()">📝 Dân tự khai</button>
+        <button class="nut do ghi qt-chi" onclick="batChonHo()">☑ Chọn để xóa</button>
         <details class="them-nut"><summary class="nut vien">⋯ Khác</summary><div>
           <button class="nut cam" onclick="moInGiayMoi('ho')">🖨 In giấy mời</button>
           <button class="nut vien" onclick="moXuatFile()">⬇ Xuất file</button>
           <button class="nut lam ghi" onclick="moNhomZalo()">💬 Nhóm Zalo thôn</button></div></details>
       </div>
+      <div id="thanhChonHo"></div>
       <div class="dem" id="demHo"></div>
       <div id="dsHo"></div>
     </div>
@@ -604,7 +609,7 @@ function veHo(){
   const soNg=kq.reduce((t,r)=>t+r.x.song.length,0);
   $('demHo').innerHTML=(q&&p.cccd&&!(CCCD_HO&&CCCD_HO.ma)?'⏳ Đang tìm theo số CCCD… ':'')+`<b>${kq.length}</b> / ${C.ds.length} hộ · ${soNg} người`+(q&&kq.length&&kq[0].gan?' · <span style="color:#e8590c">không thấy chính xác, đang hiện kết quả gần giống</span>':'');
   const the=r=>{const x=r.x,h=x.h,tk=p.tk,tv=x.song.filter(n=>n.QuanHe!=='Chủ hộ');
-    return `<div class="the the-ho" onclick="moHo('${esc(h.MaHo)}')"><div class="dau"><div class="t1">${danhDau(h.ChuHo,tk)}</div><span class="so-ng" title="Số người đang ở">👥 ${x.song.length}</span></div>
+    return `<div class="the the-ho${CHON_HO&&CHON_HO.has(h.MaHo)?' ho-chon':''}" onclick="${CHON_HO?'chonHo':'moHo'}('${esc(h.MaHo)}')"><div class="dau"><div class="t1">${danhDau(h.ChuHo,tk)}</div><span class="so-ng" title="Số người đang ở">👥 ${x.song.length}</span></div>
     <div class="t2">${esc(h.ToXom||'Chưa có tổ')} · ${esc(h.MaHo)}${h.DiaChi&&h.DiaChi!==h.ToXom?' · '+esc(h.DiaChi):''}</div>
     <div class="t2">${h.DienThoai?`<a class="goi" href="tel:${esc(h.DienThoai)}" onclick="event.stopPropagation()">📞 ${p.so?danhDau(h.DienThoai,[p.so]):esc(h.DienThoai)}</a>`:'<span style="color:#adb5bd">📵 Chưa có số ĐT</span>'}
       ${docToaDo(h.ToaDo)?` · <a class="goi" href="#" onclick="event.stopPropagation();chiDuong([${docToaDo(h.ToaDo)}]);return false">🧭 Chỉ đường</a>`:''}</div>
@@ -616,8 +621,47 @@ function veHo(){
     if(luoi)html+=`<div class="luoi">${luoi}</div>`}
   else html=`<div class="luoi">${hien.map(the).join('')}</div>`;
   if(kq.length>SO_HIEN_HO)html+=`<div class="hang-nut" style="justify-content:center"><button class="nut vien" onclick="SO_HIEN_HO+=300;veHo()">Xem thêm ${Math.min(300,kq.length-SO_HIEN_HO)} hộ (còn ${kq.length-SO_HIEN_HO})</button></div>`;
+  veThanhChon();
   $('dsHo').innerHTML=kq.length?html:(q?`<div class="dem">Không tìm thấy “${esc(q)}”. Thử gõ ít chữ hơn, bỏ tên lót, hoặc tìm theo số điện thoại.</div>`:'<div class="dem">Chưa có hộ nào. Bấm “＋ Thêm hộ” để bắt đầu.</div>');
 }
+let CHON_HO=null;
+function batChonHo(){CHON_HO=CHON_HO?null:new Set();veHo()}
+function chonHo(ma){CHON_HO.has(ma)?CHON_HO.delete(ma):CHON_HO.add(ma);veHo()}
+function chonHetHo(){const tat=KQ_HO.length&&KQ_HO.every(h=>CHON_HO.has(h.MaHo));KQ_HO.forEach(h=>tat?CHON_HO.delete(h.MaHo):CHON_HO.add(h.MaHo));veHo()}
+function veThanhChon(){const el=$('thanhChonHo');if(!el)return;if(CHON_HO&&!laQTV())CHON_HO=null;if(!CHON_HO){el.innerHTML='';return}
+  const n=CHON_HO.size,ng=DL.nk.filter(x=>CHON_HO.has(x.MaHo)).length,tat=KQ_HO.length&&KQ_HO.every(h=>CHON_HO.has(h.MaHo));
+  el.innerHTML=`<div class="thanh-chon">☑ Đã chọn <b>${n}</b> hộ · ${ng} nhân khẩu<span style="flex:1"></span>
+  <button class="nut vien" onclick="chonHetHo()">${tat?'Bỏ chọn':'Chọn tất cả'} đang lọc (${KQ_HO.length})</button>${n?'<button class="nut vien" onclick="CHON_HO.clear();veHo()">Bỏ chọn hết</button>':''}
+  <button class="nut do" ${n?'':'disabled'} onclick="hoiXoaHangLoat()">🗑 Xóa ${n} hộ</button><button class="nut" onclick="batChonHo()">Xong</button></div>
+  <div class="t2" style="font-size:13px">Bấm vào từng hộ để chọn, hoặc lọc theo tổ rồi “Chọn tất cả”. Xóa hộ là xóa luôn nhân khẩu của hộ đó.</div>`}
+function hoiXoaHangLoat(){const n=CHON_HO.size,ng=DL.nk.filter(x=>CHON_HO.has(x.MaHo)).length;if(!n)return;
+  hop(`<h3>🗑 Xóa ${n} hộ</h3><div class="gmail" style="background:#fff5f5;border-color:#ffc9c9">Xóa <b>${n} hộ</b> và <b>${ng} nhân khẩu</b> của thôn ${esc(PHIEN.thon.ten)}, kèm bộ thu, chăn nuôi, đất 5%, hỗ trợ, quà tặng, GĐVH của các hộ này. Phiếu thu tiền đã ghi được giữ lại.<br>Trước khi xóa, phần mềm tự sao lưu cả sổ của thôn vào thư mục Backup trên Google Drive.</div>
+  <label>Gõ chữ <b>XOA</b> để xác nhận</label><input id="xnXoa" autocomplete="off" placeholder="XOA">
+  <div class="thanh" style="margin-top:12px"><span style="flex:1"></span><button class="nut vien" onclick="dongHop()">Hủy</button><button class="nut do" onclick="xoaHangLoat()">🗑 Xóa ${n} hộ</button></div>`)}
+function xoaHangLoat(){if(boDau($('xnXoa').value).trim()!=='xoa')return bao('Gõ chữ XOA để xác nhận');const ds=[...CHON_HO];dongHop();cho(true);
+  goi('xoaHangLoatHo',TOKEN,ds).then(r=>{cho(false);CHON_HO=null;XA=null;TN.du=null;alert(`Đã xóa ${r.soHo} hộ, ${r.soNK} nhân khẩu.\nBản sao lưu trước khi xóa (Google Drive, thư mục Backup): ${r.tenBK||''}`);return taiLai()}).catch(e=>{cho(false);bao(e.message)})}
+function moXoaThon(){if(!XA)return napXa().then(moXoaThon).catch(()=>{});const ds=(XA&&XA.thon)||[],dem=m=>XA?XA.ho.filter(h=>h.MaThon===m).length:0;
+  hop(`<h3>🗑 Xóa toàn bộ dữ liệu một thôn</h3><div class="gmail" style="background:#fff5f5;border-color:#ffc9c9">Xóa hết hộ, nhân khẩu, biến động, lao động, chăn nuôi, GĐVH, quà tặng, đất 5%, hỗ trợ và toàn bộ thu nộp của thôn. Gmail, mã PIN, cán bộ thôn giữ nguyên.<br>Trước khi xóa, phần mềm tự sao lưu cả sổ của thôn vào thư mục Backup trên Google Drive.</div>
+  <label>Chọn thôn</label><select id="xtThon"><option value="">– Chọn thôn –</option>${ds.map(t=>`<option value="${esc(t.ma)}">${esc(t.ten)} (${dem(t.ma)} hộ)</option>`).join('')}</select>
+  <label>Gõ lại tên thôn để xác nhận</label><input id="xtTen" autocomplete="off" placeholder="VD: Sơn Lãnh">
+  <div class="thanh" style="margin-top:12px"><span style="flex:1"></span><button class="nut vien" onclick="dongHop()">Hủy</button><button class="nut do" onclick="xoaThon()">🗑 Xóa dữ liệu thôn</button></div>`)}
+function xoaThon(){const ma=$('xtThon').value,ten=$('xtTen').value.trim();if(!ma)return bao('Chọn thôn');const t=XA.thon.find(x=>x.ma===ma);
+  if(khoaTenTK(ten)!==khoaTenTK(t.ten))return bao('Gõ đúng tên thôn “'+t.ten+'” để xác nhận');
+  if(!confirm('Xóa toàn bộ dữ liệu thôn '+t.ten+'?'))return;dongHop();cho(true);
+  goi('xoaDuLieuThon',TOKEN,ma,ten).then(r=>{cho(false);alert(`Đã xóa dữ liệu thôn ${t.ten}: ${r.soHo} hộ, ${r.soNK} nhân khẩu.\nBản sao lưu trước khi xóa (Google Drive, thư mục Backup): ${r.tenBK}`);
+    TN.du=null;if(PHIEN.thon.ma===ma)taiLai();veTabXa(1)}).catch(e=>{cho(false);bao(e.message)})}
+function moKhoanChung(){napTN(1).then(d=>veKhoanChung(d.chung||[])).catch(()=>{})}
+function veKhoanChung(ds){const nams=[...new Set(ds.map(t=>String(t.Nam)))].sort((a,b)=>b-a);
+  hop(`<h3>🌐 Khoản nghĩa vụ dùng chung cả xã</h3><div class="t2">Thôn nào thêm khoản <b>Nghĩa vụ</b> thì khoản đó tự hiện ở các thôn khác khi mở Thu nộp. Mỗi thôn sửa riêng mức thu, % trích lại; thôn không thu thì xóa ở thôn mình.</div>
+  ${ds.length?nams.map(n=>`<h4 style="margin:12px 0 4px">Năm ${esc(n)}</h4>`+ds.filter(t=>String(t.Nam)===n).map(t=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span style="flex:1"><b>${esc(t.Ten)}</b> <small class="t2">· thôn ${esc(t.ThonTao)} tạo</small></span><button class="nut vien" style="min-height:34px;padding:4px 10px" onclick="boKhoanChung('${esc(t.MaChung)}')">✖ Bỏ khỏi DS chung</button></div>`).join('')).join('')
+    :'<div class="t2" style="margin-top:10px">Chưa có khoản chung nào. Khi một thôn thêm khoản nghĩa vụ, khoản đó sẽ hiện ở đây.</div>'}
+  <div class="t2" style="font-size:13px;margin-top:8px">Bỏ khỏi danh sách chung: thôn chưa lập bộ thu, chưa thu tiền khoản đó thì tự bỏ; thôn đã dùng thì giữ nguyên.</div>
+  <div class="thanh" style="margin-top:12px"><span style="flex:1"></span><button class="nut vien" onclick="dongHop()">Đóng</button></div>`)}
+function boKhoanChung(ma){if(!confirm('Bỏ khoản này khỏi danh sách chung của xã?'))return;cho(true);
+  goi('xoaKhoanChung',TOKEN,ma).then(ds=>{cho(false);TN.du=null;bao('Đã bỏ khỏi danh sách chung');veKhoanChung(ds)}).catch(e=>{cho(false);bao(e.message)})}
+function tnChungThieu(){const du=TN.du||{},co={};(du.kt||[]).forEach(k=>{if(k.MaChung)co[String(k.MaChung).replace(/\+$/,'')]=1;co['t|'+k.Nam+'|'+khoaTenTK(k.Ten)]=1});
+  return (du.chung||[]).filter(t=>+t.Nam===+TN.nam&&!co[t.MaChung]&&!co['t|'+t.Nam+'|'+khoaTenTK(t.Ten)])}
+function themKC(ma){cho(true);goi('themKhoanChung',TOKEN,ma).then(r=>{cho(false);TN.du.kt=r.kt;TN.du.bo=r.bo;bao('Đã thêm vào thôn');veTabTN()}).catch(e=>{cho(false);bao(e.message)})}
 function moHo(ma){
   const h=DL.ho.find(x=>x.MaHo===ma);if(!h)return;
   const tv=nkCuaHo(ma),song=tv.filter(conSong),khac=tv.filter(n=>!conSong(n)),tt=docToaDo(h.ToaDo);
@@ -2882,6 +2926,8 @@ function bangQT(){if(!laQTV())return '';const cx=PHIEN.vaiTro==='Cấp xã',bd=(
   ${cx?`<button class="qt-o" onclick="moQLTK()">👤 Tài khoản<span>Cấp, khóa tài khoản cán bộ</span></button><button class="qt-o" onclick="moCapMa()">🔑 Cấp mã CCCD<span>Mã xem số CCCD đầy đủ</span></button>`:''}
   <button class="qt-o" onclick="moTL()">🧠 Trợ lý, tri thức<span>Nạp tài liệu, văn bản mẫu</span></button>
   <button class="qt-o" onclick="XD={mau:'tong',pham:'xa'};moTab('xd')">📋 Xuất DS toàn xã<span>Lọc và xuất Excel, Word</span></button>
+  <button class="qt-o" onclick="moKhoanChung()">🌐 Khoản nghĩa vụ chung<span>Khoản thôn tạo hiện cho cả xã</span></button>
+  ${cx?`<button class="qt-o" style="background:#fff5f5;color:#c92a2a" onclick="moXoaThon()">🗑 Xóa dữ liệu một thôn<span>Tự sao lưu trước khi xóa</span></button>`:''}
   ${bd?`<button class="qt-o" onclick="moBanDoXa()">🗺 Bản đồ xã<span>Mở trong thẻ mới</span></button>`:''}</div>`}
 function vaoThon(ma,maHo){const s=$('chonThon');if(s)s.value=ma;
   return doiThon(ma).then(()=>{moTab('ho');if(maHo)setTimeout(()=>moHo(maHo),300)})}
@@ -3166,11 +3212,13 @@ function veTNKhoan(){const ks=tnKT(),ch=tnCH();
   $('tnNoi').innerHTML=`<div class="thanh" style="flex-wrap:wrap"><button class="nut" onclick="moFormKT()">＋ Thêm khoản thu</button>
     <button class="nut lam" onclick="themMauKT()">📋 Thiết lập bộ thu (khoản mẫu)</button>
     <button class="nut vien" onclick="moCHTN()">⚙️ Thông tin thu nộp</button></div>
+  <div class="t2" style="font-size:13px;margin-top:6px">🌐 Khoản <b>nghĩa vụ</b> thôn nào thêm cũng tự hiện ở các thôn khác. Mỗi thôn sửa riêng mức thu, % trích lại; không thu thì xóa ở thôn mình.</div>
+  ${tnChungThieu().length?`<div class="xd-khung" style="margin-top:8px"><b>🌐 Khoản nghĩa vụ chung của xã, thôn chưa có</b>${tnChungThieu().map(t=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1">${esc(t.Ten)} <small class="t2">· thôn ${esc(t.ThonTao)} tạo</small></span><button class="nut vien" style="min-height:34px;padding:4px 10px" onclick="themKC('${esc(t.MaChung)}')">＋ Thêm vào thôn</button></div>`).join('')}</div>`:''}
   ${ks.length?'':`<div class="xd-khung"><b>Chưa có khoản thu năm ${TN.nam}.</b><div class="t2">Bấm “＋ Thêm khoản thu”, hoặc “📋 Thiết lập bộ thu” để chọn nhanh các khoản: nghĩa vụ (Vệ sinh môi trường, Phòng chống thiên tai, Đền ơn đáp nghĩa, Bảo trợ trẻ em, Người cao tuổi, Vì người nghèo, Chữ thập đỏ, Đất 5%) và vận động (hội phí Nông dân, Phụ nữ, CCB, Đoàn phí, NCT, Quỹ Mặt trận, đối ứng GTNT) rồi nhập mức thu, tỷ lệ trích cho đúng văn bản của xã.</div></div>`}
   ${ks.map(k=>{const t=tnTong(k),pc=t.phai?Math.min(100,Math.round(t.daThu/t.phai*100)):0;
     return `<div class="the" style="margin-top:10px;cursor:default;border-left-color:${laNV(k)?'#1971c2':'#2f9e44'}">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:17px">${esc(k.Ten)}</b>
-      <span class="chip" style="padding:2px 10px;font-size:12px;background:${laNV(k)?'#e7f1fb':'#e6f6ec'}">${tenLoai(k)}</span>${k.TrangThai?'<span class="chip" style="padding:2px 10px;font-size:12px">🔒 Đã khóa</span>':''}
+      <span class="chip" style="padding:2px 10px;font-size:12px;background:${laNV(k)?'#e7f1fb':'#e6f6ec'}">${tenLoai(k)}</span>${k.TrangThai?'<span class="chip" style="padding:2px 10px;font-size:12px">🔒 Đã khóa</span>':''}${k.MaChung?'<span class="chip" style="padding:2px 10px;font-size:12px;background:#fff4e6" title="Khoản chung cả xã, thôn sửa riêng được">🌐 Chung cả xã</span>':''}
       <span style="flex:1"></span><button class="nut vien" style="padding:4px 12px;min-height:34px" onclick="moFormKT('${k.MaKT}')">✏️ Sửa</button></div>
     <div class="t2" style="margin:4px 0">${esc(laDat5(k)?DAT5_CACH:k.CachTinh==='Theo người'?'Theo lao động '+(k.TuoiTu||0)+'–'+(k.TuoiDen||'…')+' tuổi':k.CachTinh)} · ${laDat5(k)?'mỗi hộ theo hợp đồng (gồm nợ cũ)':laMuc(k)?'mỗi hộ một mức'+(soTN(k.MucThu)?', Hộ còn lại '+tien(k.MucThu)+' đ':', chọn ở từng hộ'):laTay(k)?'mức riêng từng hộ':(k.Loai==='Vận động'?'mức gợi ý ':'')+(soTN(k.MucThu)?tien(k.MucThu)+' đ'+(k.CachTinh==='Theo người'?'/người':k.CachTinh==='Theo hội viên'?'/hội viên '+esc(k.DoiTuong):'/hộ'):'<b style="color:#c92a2a">chưa nhập mức thu</b>')}${k.CachTinh==='Theo người'&&(k.TuoiTu||k.TuoiDen)?` · tuổi ${k.TuoiTu||0}–${k.TuoiDen||'…'} (nam)${k.TuoiDenNu?', '+(k.TuoiTu||0)+'–'+k.TuoiDenNu+' (nữ)':''}`:''}
       ${k.MienGiam?' · miễn: '+esc(k.MienGiam):''}${tnDK(k).length?' · điều kiện: '+esc(dkMoTa(k)):''}${tnGiamTxt(k)?' · '+esc(tnGiamTxt(k)):''} · trích lại thôn ${esc(k.TyLeThon||0)}% · nộp về ${esc(k.NopVe||'xã')}${k.HanThu?' · hạn '+esc(k.HanThu):''}</div>
@@ -3217,7 +3265,7 @@ function luuKT(ma){const d={MaKT:ma,Ten:$('kTen').value,Nam:$('kNam').value,Loai
   cho(true);goi('luuKhoanThu',TOKEN,d).then(r=>{cho(false);TN.du.kt=r.kt;dongHop();bao('Đã lưu khoản thu');veTabTN();
     if(ma&&d.CachTinh===MUC_CACH)mucCapNhatGia(ma);
     const moi=tnDS(d.MienGiam).some(x=>!TN_MIEN.slice(0,6).includes(x));if((d.GiamCho||moi)&&r.kt.length&&!('GiamCho' in r.kt[0]))alert('Đã lưu, nhưng máy chủ (Apps Script) chưa được cập nhật nên chưa lưu được phần “Giảm cho” và các đối tượng mới.\nCần dán mã máy chủ mới vào Apps Script rồi triển khai Phiên bản mới.')}).catch(e=>{cho(false);bao(e.message)})}
-function xoaKT(ma){if(!confirm('Xóa khoản thu này và bộ thu của nó?'))return;cho(true);
+function xoaKT(ma){const k0=tnK(ma)||{};if(!confirm(k0.MaChung?'Xóa khoản này ở thôn mình (cùng bộ thu của nó)? Các thôn khác vẫn giữ.':'Xóa khoản thu này và bộ thu của nó?'))return;cho(true);
   goi('xoaKhoanThu',TOKEN,ma).then(r=>{cho(false);TN.du.kt=r.kt;TN.du.bt=r.bt;dongHop();bao('Đã xóa');veTabTN()}).catch(e=>{cho(false);bao(e.message)})}
 function themMauKT(){const co=tnKT().map(k=>boDau(k.Ten));
   const dong=(m,i)=>{const da=co.includes(boDau(m.Ten));return `<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:400"><input type="checkbox" class="mauCk" value="${i}" ${da?'disabled':laNV(m)?'checked':''} style="width:22px;min-height:22px"><span><b>${esc(m.Ten)}</b> <small class="t2">· ${esc(m.CachTinh)}${m.DoiTuong?' ('+esc(m.DoiTuong)+')':''}${da?' · đã có':''}</small></span></label>`};
