@@ -3558,9 +3558,10 @@ function xuatHoNo(){const ks=tnKT().filter(k=>laNV(k)),hoMap={};DL.ho.forEach(h=
     ws['!cols']=dau.map((d,i)=>({wch:i===0?5:i===1?24:13}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ho chua nop');XLSX.writeFile(wb,'Ho chua nop du '+TN.nam+' - Thon '+boDau(PHIEN.thon.ten)+'.xlsx')})}
 
 /* ---------- Ô NHẬP NGÀY THÔNG MINH: gõ 22031982 → 22/03/1982 ---------- */
-const ONGAY_DS=new Set(['bNgay','cNgay','cnNgayTiem','ctNgay','ntNgay','skNgayMat','thuNgay','xdNgay','kHan']);
+const ONGAY_DS=new Set(['bNgay','cNgay','cnNgayTiem','ctNgay','ntNgay','skNgayMat','thuNgay','xdNgay','kHan','htTu','htDen','dTu','dDen','ndNgay','tHet','tlNgay','nLD_NgayDieuTra']);
 function laONgay(el){if(!el||el.tagName!=='INPUT'||el.type==='hidden'||el.readOnly)return '';const id=el.id||'';
-  if(/NgaySinh$|^b1NS$/.test(id))return 'sinh';return ONGAY_DS.has(id)?'ngay':''}
+  const cl=el.classList;if(/NgaySinh$|^b1NS$/.test(id)||cl.contains('nNS')||cl.contains('dkNS')||el.dataset.ngay==='sinh')return 'sinh';
+  return ONGAY_DS.has(id)||el.dataset.ngay==='ngay'?'ngay':''}
 function dinhDangNgay(raw,them){const p=['','',''];let i=0;
   for(const ch of String(raw)){if(/\d/.test(ch)){if(i<2&&p[i].length===2)i++;if(i===2&&p[2].length===4)continue;p[i]+=ch}
     else if(/[\/\.\-\s,]/.test(ch)&&i<2&&p[i].length){if(p[i].length===1)p[i]='0'+p[i];i++}}
