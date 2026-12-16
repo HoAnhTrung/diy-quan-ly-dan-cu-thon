@@ -67,6 +67,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--xanh2);b
 header{background:linear-gradient(90deg,#0b6e4f,#13a06f);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 header .ten{font-weight:800;font-size:18px;line-height:1.2}
 header .vai{font-size:12px;opacity:.9}
+/* giao diện Quản trị: đầu trang màu cam đậm, huy hiệu, mục Tổng hợp xã lên đầu */
+body.qtv header{background:linear-gradient(90deg,#7c2d12,#c2410c 55%,#f08c00)}
+.huy-qt{display:inline-block;background:#fff;color:#c2410c;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;margin-right:4px}
+body.qtv nav #nutTabXa{order:-1}
+.qt-bang{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:0 0 12px}
+.qt-o{border:0;border-radius:14px;padding:12px;background:#fff4e6;color:#7c2d12;font-weight:700;cursor:pointer;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:3px;min-height:64px}
+.qt-o span{font-weight:400;font-size:12px;color:#9a3412}.qt-o:hover{background:#ffe8cc}
+.qt-o select{margin-top:4px;min-height:36px;padding:4px 8px;font-size:14px}
 header .phai{margin-left:auto;display:flex;gap:8px}
 #chonThon{width:auto;min-height:36px;padding:4px 8px;border-radius:10px;border:0;font-weight:700;color:#0b6e4f;max-width:170px}
 header button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
@@ -467,7 +475,7 @@ function guiMa(){
 function xacNhan(){
   const otp=$('dnOtp').value.trim();if(!/^\d{6}$/.test(otp)){$('dnLoi').textContent='Nhập đủ 6 số.';return}
   cho(true);goi('xacNhanMa',$('dnEmail').value.trim(),otp,$('dnNho').checked).then(r=>{
-    TOKEN=r.token;PHIEN=r;if($('dnNho').checked)KHO.set('diy_phien',JSON.stringify(r));else try{sessionStorage.setItem('diy_phien',JSON.stringify(r))}catch(e){}
+    TOKEN=r.token;r.cheQT=DN_CHE==='qt';PHIEN=r;if($('dnNho').checked)KHO.set('diy_phien',JSON.stringify(r));else try{sessionStorage.setItem('diy_phien',JSON.stringify(r))}catch(e){}
     vaoUngDung();
   }).catch(e=>{cho(false);$('dnLoi').textContent=e.message});
 }
@@ -477,8 +485,8 @@ function dangXuat(){goi('dangXuat',TOKEN).catch(()=>{});veDangNhap()}
 function vaoUngDung(){
   $('dangNhap').classList.add('an');$('ungDung').classList.remove('an');
   $('tenThon').textContent='Thôn '+PHIEN.thon.ten;
-  $('vaiTro').innerHTML=esc(PHIEN.vaiTro)+'<span class="an-dd"> · '+esc(PHIEN.email)+'</span>';
-  napChonThon();lamMoiQuyen();HD.ds=null;dongTL();dongBT();moTab('ho');taiLai();
+  ghiVaiTro();
+  napChonThon();lamMoiQuyen();HD.ds=null;dongTL();dongBT();moTab(laQTV()?'xa':'ho');taiLai();
 }
 function hinhMo(){
   if(!PHIEN){$('hinhMo').style.backgroundImage='';return}
@@ -507,6 +515,7 @@ function taiLai(){hinhMo();
 }
 function veTatCa(){try{veBangTinTB()}catch(e){}hienNutBanDoXa();veHo();veLoc();veNK();veLD();veBD();veTK();veThongBao();veKK();veSK();veDK();try{veSaoLuu()}catch(e){}}
 function moTab(t){
+  if(PHIEN&&laQTV())$('tenThon').textContent=t==='xa'?'Toàn xã':'Thôn '+PHIEN.thon.ten;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('chon',b.dataset.tab===t));
   ['ho','nk','ld','bd','tk','map','vb','gd','xd','xa','tn','qt'].forEach(x=>$('tab-'+x).classList.toggle('an',x!==t));if(t==='qt')veTabQT();if(t==='xd')veTabXD();if(t==='xa')veTabXa();if(t==='tn')veTabTN();if(t==='map')veBanDo();if(t==='vb'&&!$('vbSoan'))veTabVB();if(t==='gd')veTabGD();
 }
@@ -1532,7 +1541,11 @@ function duocXuat(){return !PHIEN||quyenHT()!=='xem'}
 function lamMoiQuyen(){if(!PHIEN||!TOKEN)return;goi('kiemTraPhien',TOKEN).then(r=>{if(!r||!r.quyen)return;const doi=r.quyen!==PHIEN.quyen||r.vaiTro!==PHIEN.vaiTro||JSON.stringify(r.diaBan||[])!==JSON.stringify(PHIEN.diaBan||[]);
   if(!doi)return;PHIEN.quyen=r.quyen;PHIEN.vaiTro=r.vaiTro;PHIEN.diaBan=r.diaBan||[];
   if(KHO.get('diy_phien'))KHO.set('diy_phien',JSON.stringify(PHIEN));else try{sessionStorage.setItem('diy_phien',JSON.stringify(PHIEN))}catch(e){}
-  $('vaiTro').innerHTML=esc(PHIEN.vaiTro)+'<span class="an-dd"> · '+esc(PHIEN.email)+'</span>';napChonThon()}).catch(()=>{})}
+  ghiVaiTro();napChonThon()}).catch(()=>{})}
+/* Quản trị = tài khoản cấp xã đăng nhập ở thẻ Quản trị (phiên cũ chưa ghi thẻ thì coi như Quản trị) */
+function laQTV(){return laCapXa()&&PHIEN.cheQT!==false}
+function ghiVaiTro(){const qt=laQTV();document.body.classList.toggle('qtv',qt);
+  $('vaiTro').innerHTML=(qt?'<span class="huy-qt">🛡 QUẢN TRỊ</span>':'')+esc(PHIEN.vaiTro)+'<span class="an-dd"> · '+esc(PHIEN.email)+'</span>'}
 let QLTK=null;
 function moQLTK(){cho(true);goi('dsTaiKhoan',TOKEN).then(r=>{cho(false);QLTK=r;veQLTK()}).catch(e=>{cho(false);bao(e.message)})}
 function tenDiaBan(db){if(db==='ALL')return 'Cả xã';const m={};(QLTK.thon||[]).forEach(t=>m[t.ma]=t.ten);return (db||[]).map(x=>m[x]||x).join(', ')||'(chưa chọn)'}
@@ -2842,7 +2855,7 @@ function veTabXa(lamMoi){if(!laCapXa())return;const el=$('tab-xa');
   than+=dong({ten:XA_DM?'Cộng '+XA_DM:'TOÀN XÃ'},tong,'xa-tong');
   const dk=[['Nam','Nam'],['Nữ','Nữ'],['dv','Đảng viên'],['ND','HV Nông dân'],['PN','HV Phụ nữ'],['CCB','HV Cựu chiến binh'],['DTN','Đoàn viên'],['NCT','HV Người cao tuổi'],
     ['t60','Từ 60 tuổi'],['tq','Nam 18–25'],['hoc','Đang đi học'],['nkh','Có năng khiếu'],['no','Có nợ ngân hàng'],['cs','Đối tượng chính sách'],['ngheo','Hộ nghèo, cận nghèo'],['vang','Đang tạm vắng'],['het','Kể cả đã mất, chuyển đi']];
-  el.innerHTML=`<div class="thanh" style="flex-wrap:wrap;align-items:center"><h2 style="margin:0">🏛 Tổng hợp toàn xã</h2><span class="t2">${XA.thon.length} thôn có dữ liệu · tổng hợp lúc ${esc(XA.luc||'')}</span><span style="flex:1"></span>
+  el.innerHTML=bangQT()+`<div class="thanh" style="flex-wrap:wrap;align-items:center"><h2 style="margin:0">🏛 Tổng hợp toàn xã</h2><span class="t2">${XA.thon.length} thôn có dữ liệu · tổng hợp lúc ${esc(XA.luc||'')}</span><span style="flex:1"></span>
     <select id="xaDM" onchange="XA_DM=this.value;veTabXa()" style="width:auto"><option value="">Tất cả</option>${dmS.map(d=>`<option ${d===XA_DM?'selected':''}>${esc(d)}</option>`).join('')}</select>
     <button class="nut vien" onclick="veTabXa(1)">🔄 Làm mới</button><button class="nut lam" onclick="xuatBangXa()">⬇ Excel bảng tổng hợp</button><button class="nut tim" onclick="XD={mau:'tong',pham:'xa'};moTab('xd')">📋 Xuất DS toàn xã</button></div>
   <div class="so-lieu" style="margin-top:10px">${o('g1',tong.ho,'Hộ gia đình')}${o('g2',tong.nk,'Nhân khẩu hiện có','tong')}${o('g6',tong.nam,'Nam','nam')}${o('g3',tong.nu,'Nữ','nu')}
@@ -2863,6 +2876,13 @@ function veTabXa(lamMoi){if(!laCapXa())return;const el=$('tab-xa');
   ${XA.loi&&XA.loi.length?`<div class="xd-khung" style="border-left:4px solid #e03131"><b>Chưa đọc được dữ liệu:</b> ${XA.loi.map(esc).join('; ')}</div>`:''}`;
 }
 function xuatNhanhXa(mau){XD={mau,pham:'xa'};moTab('xd')}
+function bangQT(){if(!laQTV())return '';const cx=PHIEN.vaiTro==='Cấp xã',bd=(window.DIY_CONFIG||{}).BAN_DO_XA;
+  return `<h3 style="margin:0 0 6px;color:#c2410c">🛡 Bảng quản trị</h3><div class="qt-bang">
+  <div class="qt-o" style="cursor:default">🏘 Vào một thôn<span>Xem, sửa sổ dân cư của thôn</span><select onchange="if(this.value)vaoThon(this.value)"><option value="">– Chọn thôn –</option>${(XA&&XA.thon||[]).map(t=>`<option value="${esc(t.ma)}">${esc(t.ten)}</option>`).join('')}</select></div>
+  ${cx?`<button class="qt-o" onclick="moQLTK()">👤 Tài khoản<span>Cấp, khóa tài khoản cán bộ</span></button><button class="qt-o" onclick="moCapMa()">🔑 Cấp mã CCCD<span>Mã xem số CCCD đầy đủ</span></button>`:''}
+  <button class="qt-o" onclick="moTL()">🧠 Trợ lý, tri thức<span>Nạp tài liệu, văn bản mẫu</span></button>
+  <button class="qt-o" onclick="XD={mau:'tong',pham:'xa'};moTab('xd')">📋 Xuất DS toàn xã<span>Lọc và xuất Excel, Word</span></button>
+  ${bd?`<button class="qt-o" onclick="moBanDoXa()">🗺 Bản đồ xã<span>Mở trong thẻ mới</span></button>`:''}</div>`}
 function vaoThon(ma,maHo){const s=$('chonThon');if(s)s.value=ma;
   return doiThon(ma).then(()=>{moTab('ho');if(maHo)setTimeout(()=>moHo(maHo),300)})}
 function timXa(){const q=tachTim($('xaTim').value),thon=$('xaThon').value,dk=[...document.querySelectorAll('.xaDK:checked')].map(x=>x.value),kq=$('xaKQ');
